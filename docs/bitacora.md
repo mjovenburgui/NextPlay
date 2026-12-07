@@ -13,13 +13,14 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido». Las dos están subidas en el PR #50, sin fusionar. `riot-por-playnite`, local y sin subir, va encima de `main`: la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos las dos ramas de Riot Games, locales y sin subir, que hizo otra sesión (las entradas segunda y tercera de abajo): `riot-por-playnite`, encima de `main`, trae Riot Games como tienda de Playnite, con dos migraciones, y `riot-cuenta-lol`, encima de ella, League of Legends con tu cuenta de Riot, con otra. `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, y `revision-pendientes`, la rama de debajo, con la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido», entraron el 07/12 con el PR #50, sin que las hubieras probado: me dijiste «sí, fusiónalo». Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin probar: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar de esas cinco, y en qué servidor, está en su entrada, «Las cinco ramas del 14 al 17/11, en main y pendientes de revisión». Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
-| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | **Subida en el PR #50**, sin fusionar. Encima de `revision-pendientes` (`8df4fd9`), en 13 commits. Sin migraciones. |
-| `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
-| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Subida en el PR #50**, con `fallos-de-la-revision`, que va encima; sin fusionar. Encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
+| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | Fusionada con `main` el 07/12: [PR #50](https://github.com/mjovenburgui/NextPlay/pull/50), con `revision-pendientes`. **Pendiente de revisión.** Sin migraciones. |
+| `riot-cuenta-lol` | League of Legends con tu cuenta de Riot (fase 1): la tarjeta Riot Games en Cuentas vinculadas, con tu Riot ID y tu servidor; tu rango, tus partidas y las horas exactas de cada una, en la biblioteca y en el Diario; cada noche, las nuevas y poco a poco las de antes; la página «Partidas de League of Legends» y su sección en el perfil. Hecha en otra sesión | **Local, sin subir**, encima de `riot-por-playnite`, en un commit (`eb36d29`), en el mismo worktree. Trae la migración `accounts.0038`. Sin probar con la API de Riot de verdad: hace falta tu clave en `RIOT_API_KEY`. |
+| `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), con `riot-cuenta-lol` encima, en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
+| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | Fusionada con `main` el 07/12: [PR #50](https://github.com/mjovenburgui/NextPlay/pull/50), con `fallos-de-la-revision`, que va encima. **Pendiente de revisión.** Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
 | `avisos-que-llegan` | NextPlay instalable y avisos que llegan: como notificación en el móvil o el ordenador y, los de los retos, por correo | Fusionada con `main` el 21/11: [PR #47](https://github.com/mjovenburgui/NextPlay/pull/47). **Pendiente de revisión**, sobre todo el push en tu Chrome. Trae la migración `accounts.0034`; las claves VAPID ya están en el `.env` de `main`. |
@@ -60,9 +61,9 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 
 ---
 
-## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (en el PR #50, sin fusionar)
+## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (fusionado con main, pendiente de revisión)
 
-**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 13 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación, el de Tier lists y el que apunta el PR. Subida el 07/12/2026, con `revision-pendientes`, en el PR #50 (https://github.com/mjovenburgui/NextPlay/pull/50), sin fusionar. Sin migraciones.
+**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 14 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación, el de Tier lists, el que apunta el PR y el que lo da por fusionado. Fusionada con `main` el 07/12/2026, con `revision-pendientes`, en el PR #50 (https://github.com/mjovenburgui/NextPlay/pull/50), sin que la hubieras probado: me dijiste «sí, fusiónalo». Sin migraciones.
 
 **Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada «NextPlay entero, revisado como usuario», más abajo), y después «sí, arréglalas» a las repeticiones de Tier lists.
 
@@ -98,7 +99,7 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 - En Tier lists, sin sesión, «Mis juegos, por niveles» sale solo en «Las que más gente ha hecho». Antes salía también en «Abiertas a la comunidad», que ya no sale.
 
 **Qué falta:**
-- **Que lo pruebes** con el guion de abajo y me digas si fusiono el PR #50. Lleva también `revision-pendientes`, la rama de debajo.
+- **Que lo pruebes** con el guion de abajo. Ya está en `main`, con `revision-pendientes`, la rama de debajo: si algo falla, lo arreglo en una rama nueva.
 - Las cinco tarjetas de importación de `tester_steam` que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.
 - La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de «NextPlay entero, revisado como usuario», más abajo, salen ya arreglados.
 
@@ -121,9 +122,45 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 
 ---
 
+## 07/12/2026 · League of Legends con tu cuenta de Riot, fase 1 (rama local, sin subir, hecha en otra sesión)
+
+**Rama:** `riot-cuenta-lol`, encima de `riot-por-playnite` (la entrada de abajo), en un commit (`eb36d29`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada. La hizo la misma sesión, «Riot Games por Playnite (sin claves)». Trae la migración `accounts.0038`, con la cuenta de Riot y sus partidas.
+
+**Por qué:** son los pasos 3 y 4 de la propuesta «Importar Riot Games: League of Legends, TFT y Valorant», solo con League of Legends, y una primera parte del «estilo op.gg» que le preguntaste a esa sesión.
+
+**Qué cambia para ti:**
+- **Tarjeta Riot Games** en Editar perfil › Cuentas vinculadas, y también en «Vincular cuentas» y en Configurar NextPlay, en el paso de PC. Escribes tu Riot ID («Nombre#EUW») y tu servidor, y trae tu nivel, tu icono, tu rango en solo/dúo y flexible, y tus partidas: campeón, modo, posición, resultado, K/D/A, súbditos, oro, visión y objetos.
+- **Horas exactas** de League of Legends en tu biblioteca, lo que duran tus partidas, y cada día con partidas en tu Diario. Con la cuenta vinculada, lo que mande Playnite de League of Legends se salta, para no contarlo dos veces.
+- **Al vincular** llegan las 20 últimas partidas, y **cada noche**, las nuevas y, poco a poco, las de antes, hasta tener todo el historial que guarda Riot.
+- **Página «Partidas de League of Legends»** (`/u/<usuario>/lol/`): las 30 últimas, con filtro por modo, tus cifras, tu rango, tus campeones y tus posiciones.
+- **Sección «League of Legends» en tu perfil:** rango, racha de las últimas partidas y los tres campeones más jugados.
+- El aviso legal que pide Riot, en la tarjeta y en la página. Sin clave, la tarjeta dice que llegará pronto.
+
+**Cómo está comprobado:**
+- Esa sesión escribió 9 tests nuevos con la API de Riot simulada y pasó la suite entera en los dos modos: 696 tests, todos bien.
+- Vio la página, la sección del perfil y la tarjeta en capturas, con datos simulados.
+- **Sin probar con la API de Riot de verdad:** hace falta tu clave.
+
+**Qué falta (depende de ti):**
+- **La clave:** pídela en developer.riotgames.com con tu cuenta de Riot (la de desarrollo caduca cada 24 horas) y ponla en `.env` como `RIOT_API_KEY=…`. Cuando la tengas, díselo a la sesión de Riot, que levanta un servidor con la rama para que la pruebes con tu cuenta.
+- **Fusionarla**, con `riot-por-playnite` debajo, y hacer `migrate` en tu base de datos de verdad, con una copia de seguridad antes. Al juntarla con `main`, que ya tiene el PR #50, chocan dos textos que describen pantallas (el de `accounts/urls.py` y el de Editar perfil en `docs/pantallas.json`), porque cada rama añade lo suyo, y el PDF de funciones, que se regenera.
+- **Límites:**
+  - no se comprueba que la cuenta sea tuya: el Riot ID es público, como el usuario de GOG;
+  - las horas son las de las partidas que guarda Riot, unos dos años, así que si ya tenías League of Legends por Playnite pueden bajar;
+  - TFT no está, y Valorant no se puede: Riot solo da sus partidas a aplicaciones que aprueba;
+  - para abrir la web a más gente hará falta una clave de producción.
+
+**Cómo comprobarlo tú (guion):** cuando tengas la clave, en el servidor que levante la sesión de Riot.
+1. En Editar perfil › Cuentas vinculadas › Riot Games, escribe tu Riot ID y tu servidor y vincula la cuenta. Te lleva a «Partidas de League of Legends», con tus 20 últimas.
+2. En esa página, prueba el filtro (Clasificatorias, Normales, ARAM…) y mira tu rango, tus campeones y tus posiciones.
+3. En tu perfil, la sección «League of Legends»: rango, racha y tus tres campeones más jugados.
+4. En tu biblioteca, League of Legends con las horas de tus partidas, y en tu Diario, los días que jugaste.
+
+---
+
 ## 07/12/2026 · Riot Games, tienda propia en lo que llega de Playnite (rama local, sin subir, hecha en otra sesión)
 
-**Rama:** `riot-por-playnite`, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada. La hizo la sesión «Riot Games por Playnite (sin claves)», que empezaste desde la de la revisión.
+**Rama:** `riot-por-playnite`, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada, y lleva encima `riot-cuenta-lol` (la entrada de arriba). La hizo la sesión «Riot Games por Playnite (sin claves)», que empezaste desde la de la revisión.
 
 **Por qué:** es el paso 1 de la propuesta «Importar Riot Games: League of Legends, TFT y Valorant», el que no necesita claves.
 
@@ -140,7 +177,7 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 **Qué falta:**
 - **Probarla y fusionarla.** Sus dos migraciones solo cambian opciones (`accounts.0037` y `library.0019`), pero al fusionar hay que hacer `migrate` en tu base de datos de verdad, con una copia de seguridad antes.
 - **Ojo:** si sincronizas un juego de Riot con Playnite antes de fusionarla, entra en «Otras tiendas». Al volver a sincronizar con la rama, sale también en Riot Games, con las horas dos veces, porque las importaciones no borran lo que deja de llegar. Hoy tu base de datos no tiene nada en «Otras tiendas» ni ninguna cuenta de Playnite.
-- Al juntarla con `fallos-de-la-revision` solo choca el PDF de funciones, que se regenera.
+- Al juntarla con `main`, que ya tiene `fallos-de-la-revision`, solo choca el PDF de funciones, que se regenera.
 
 **Cómo comprobarlo tú (guion):** hace falta un servidor con esta rama, y ahora no la sirve ninguno. Dímelo y la junto con la copia de revisión (8004), con su `migrate` en la copia.
 1. En Importar desde un archivo, sube un CSV con una fila de League of Legends con «Riot Games» en la tienda y tiempo jugado. La vista previa dice «Riot Games · 1».
@@ -149,9 +186,9 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 
 ---
 
-## 07/12/2026 · NextPlay entero, revisado como usuario (en el PR #50, sin fusionar)
+## 07/12/2026 · NextPlay entero, revisado como usuario (fusionado con main)
 
-**Rama:** `revision-pendientes`, en su segundo commit. Subida en el PR #50, con `fallos-de-la-revision`, sin fusionar.
+**Rama:** `revision-pendientes`, en su segundo commit. Fusionada con `main` el 07/12/2026 en el PR #50, con `fallos-de-la-revision`.
 
 **Por qué:** me pediste «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo».
 
@@ -195,7 +232,7 @@ Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `
 
 Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (el buscador, el filtro por plataforma y «Mi biblioteca») y en «Borrar la cuenta, descargar mis datos y privacidad (RGPD)».
 
-**Qué falta (depende de ti):** decidir por dónde sigo. Lo que recomiendo: primero los ocho fallos, que son poca cosa; después «Añadir juegos sin entrar en cada ficha» y «La ficha: lo que vas a hacer, arriba», que son lo que más se nota al usarla.
+**Qué falta (depende de ti):** decidir por dónde sigo. Los ocho fallos ya están arreglados y en `main` (la entrada «Los ocho fallos pequeños de la revisión, arreglados»). Lo siguiente que recomiendo: «Añadir juegos sin entrar en cada ficha» y «La ficha: lo que vas a hacer, arriba», que son lo que más se nota al usarla.
 
 **Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
 1. **La contraseña.** Entra con `tester` y abre http://localhost:8004/cuenta/password_change/: es la página del admin de Django. En Editar perfil no hay enlace a ella ni campo de correo.
@@ -210,9 +247,9 @@ Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (
 
 ---
 
-## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (en el PR #50, sin fusionar)
+## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (fusionado con main, pendiente de revisión)
 
-**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Subida en el PR #50, con `fallos-de-la-revision`, sin fusionar.
+**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Fusionada con `main` el 07/12/2026 en el PR #50, con `fallos-de-la-revision`.
 
 **Por qué:** me pediste «revísame las tareas pendientes». Las diez ramas de los PR #40 a #49 estaban en `main` sin que las hubieras probado, así que el 21/11 las probé yo en una copia, siguiendo sus guiones. Salió un fallo; con tu «Sí, arréglalo», lo he arreglado hoy.
 
@@ -252,7 +289,6 @@ Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (
 **Qué falta (depende de ti):**
 - **Probar lo que solo puedes probar tú:** los avisos push en tu Chrome, Epic con tu cuenta, la extensión dentro de Playnite y GOG con tu perfil. Sus guiones están en sus entradas.
 - **Decirme qué propuestas pasan a «hecha».**
-- **«Súbelo»** cuando quieras: esta rama irá en un PR, como las anteriores.
 
 **Cómo comprobarlo tú (guion):** en la copia de revisión de esta sesión, http://localhost:8004/, que ya tiene el arreglo, con `tester`.
 1. Abre http://localhost:8004/juegos/clair-obscur-expedition-33/comunidad/20/, la pregunta «Prueba de revisión: ¿qué equipo lleváis al final?». Arriba, junto a «Pregunta», pone «Resuelta».
