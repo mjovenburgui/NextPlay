@@ -54,13 +54,16 @@ def _with_progress(challenges, user):
 def explore(request):
     """Página de retos: con sesión, los tuyos (con cómo vas en cada uno) y los de la gente que sigues; para todos, los
     más populares que siguen abiertos (con más gente) y los últimos que se han creado. Solo salen los públicos, salvo
-    los tuyos, y con sesión, abajo solo aquellos en los que aún no estás: los tuyos ya salen arriba.
+    los tuyos, y con sesión, abajo solo aquellos en los que aún no estás: los tuyos ya salen arriba. Cada reto sale una
+    sola vez, en la primera sección que le toca: uno de alguien a quien sigues no se repite en populares ni en
+    recientes.
 
     Pantallas: Retos.
     """
     viewer = request.user
     others = _open(Challenge.objects.filter(is_public=True).with_counts())
     context = {}
+    shown = set()
     if viewer.is_authenticated:
         # Con una subconsulta: filtrar por la participación antes de contar haría que solo se contara la suya.
         joined_ids = Participation.objects.filter(user=viewer).values("challenge_id")
@@ -68,8 +71,13 @@ def explore(request):
         context["mine"] = _with_progress(mine, viewer)
         others = others.exclude(Exists(Participation.objects.filter(challenge=OuterRef("pk"), user=viewer)))
         context["followed"] = list(others.filter(creator__followers__follower=viewer).order_by("-created_at")[:SECTION_SIZE])
-    context["popular"] = list(others.filter(participant_count__gt=0).order_by("-participant_count", "-created_at")[:SECTION_SIZE])
-    context["recent"] = list(others.order_by("-created_at")[:SECTION_SIZE])
+        shown = {challenge.pk for challenge in context["followed"]}
+    context["popular"] = list(
+        others.exclude(pk__in=shown).filter(participant_count__gt=0)
+        .order_by("-participant_count", "-created_at")[:SECTION_SIZE]
+    )
+    shown |= {challenge.pk for challenge in context["popular"]}
+    context["recent"] = list(others.exclude(pk__in=shown).order_by("-created_at")[:SECTION_SIZE])
     return render(request, "challenges/explore.html", context)
 
 

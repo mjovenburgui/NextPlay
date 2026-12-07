@@ -294,17 +294,28 @@ class ChallengePagesTests(TestCase):
         self.client.force_login(self.luis)
         Follow.objects.create(follower=self.luis, followed=self.ana)
         response = self.client.get(reverse("challenges:explore"))
+        # Cada reto sale una vez, en la primera sección que le toca: no se repite en populares ni en recientes.
         self.assertEqual([item.title for item in response.context["followed"]], ["De Ana"])
-        self.assertEqual([item.title for item in response.context["popular"]], ["De Ana"])
+        self.assertEqual((response.context["popular"], response.context["recent"]), ([], []))
+        self.assertNotContains(response, "Recién creados")
+        # Uno nuevo de otra persona sale en recientes, y el de Ana sigue solo arriba.
+        from_eva = Challenge.objects.create(creator=self.eva, title="De Eva", kind=Challenge.Kind.COUNT, target=2, is_public=True)
+        Participation.objects.create(challenge=from_eva, user=self.eva)
+        response = self.client.get(reverse("challenges:explore"))
+        self.assertEqual([item.title for item in response.context["popular"]], ["De Eva"])
+        self.assertEqual(response.context["recent"], [])
+        from_eva.delete()
         # Una vez dentro sale en «Tus retos» y ya no abajo.
         self.client.post(reverse("challenges:join", args=[Challenge.objects.get().pk]))
         response = self.client.get(reverse("challenges:explore"))
         self.assertEqual([item.title for item in response.context["mine"]], ["De Ana"])
         self.assertEqual((response.context["popular"], response.context["recent"], response.context["followed"]), ([], [], []))
+        self.assertContains(response, "No hay más retos abiertos en los que no estés.")
         self.client.logout()
         response = self.client.get(reverse("challenges:explore"))
         self.assertContains(response, "De Ana")
         self.assertNotIn("mine", response.context)
+        self.assertEqual(([item.title for item in response.context["popular"]], response.context["recent"]), (["De Ana"], []))
 
 
 class ChallengeNewsTests(TestCase):
