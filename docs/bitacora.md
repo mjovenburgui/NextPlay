@@ -13,11 +13,11 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main` menos `revision-pendientes`, que es local y aún no está subida: lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido» (primera entrada de abajo). Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos `revision-pendientes`, que es local y aún no está subida: la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido» (las dos primeras entradas de abajo). Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
-| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día y la propuesta de Riot Games | **Local, sin subir**, encima de `main` (`5f0b599`). Sin migraciones. |
+| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Local, sin subir**, encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
 | `avisos-que-llegan` | NextPlay instalable y avisos que llegan: como notificación en el móvil o el ordenador y, los de los retos, por correo | Fusionada con `main` el 21/11: [PR #47](https://github.com/mjovenburgui/NextPlay/pull/47). **Pendiente de revisión**, sobre todo el push en tu Chrome. Trae la migración `accounts.0034`; las claves VAPID ya están en el `.env` de `main`. |
@@ -55,6 +55,67 @@ Todo está en `main` menos `revision-pendientes`, que es local y aún no está s
 - `challenges.0002`;
 - `social.0008` y `social.0009`;
 - `library.0014`.
+
+---
+
+## 07/12/2026 · NextPlay entero, revisado como usuario (rama local, sin subir)
+
+**Rama:** `revision-pendientes`, en su segundo commit. Local: no está subida ni fusionada.
+
+**Por qué:** me pediste «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo».
+
+**Cómo lo he revisado**, en la copia de revisión (puerto 8004):
+- **Un rastreo que pincha los enlaces como lo haría alguien**, con cuatro cuentas (sin sesión, `tester_steam`, `cliente_nuevo` y `demo1`): 320 páginas, todas bien, sin ningún enlace roto ni ningún error. Lo más lento en local es «Qué jugar después» de `tester_steam` (0,8 s), y lo más pesado, su perfil (371 KB).
+- **A mano, en el navegador, en el ordenador y en el móvil:** llegar sin cuenta, registrarse y entrar, buscar un juego y añadirlo, valorarlo y escribir la reseña, el perfil y la biblioteca de alguien con 394 juegos, Editar perfil, crear una lista, Retos, Avisos, Deseos, el repaso de la biblioteca y Qué jugar después.
+- **La accesibilidad básica de doce pantallas:** imágenes sin texto alternativo y botones o campos sin nombre.
+
+**Lo que va bien:**
+- Crear una lista: busca mientras escribes, añade con un clic y deja ordenar y comentar cada juego.
+- Sin sesión, la ficha manda a entrar y te devuelve a ella; quien visita un perfil no ve los botones del dueño.
+- Las carátulas se cargan al llegar a ellas, y la accesibilidad está casi entera.
+
+**Fallos (ocho, pequeños):**
+- Cambiar la contraseña sale con la página del admin de Django, de usted, y nada enlaza a ella.
+- La reseña sin horas importadas dice «se guardan tu estado… así quien la lea sabe con cuánto la escribiste».
+- En Deseos, «No está en tus tiendas» en juegos de Steam que aún no han salido (Atomic Heart II, DLC de Euro Truck Simulator 2).
+- En Retos, el mismo reto en «De la gente que sigues» y en «Los más populares».
+- Una importación de un archivo sale en la actividad como cinco tarjetas, una por tienda.
+- Con reseña, la actividad dice «empezó a jugar a Grand Theft Auto V ★★★★★» y debajo va una reseña de 50 horas.
+- El registro usa los textos de Django: de usted y con una falta («150 carácteres»).
+- Inicio no tiene título `h1`, y el emoji del estado de Editar perfil no tiene etiqueta.
+
+**Pegas y lo que más pereza da:**
+- **Añadir juegos:** hay que buscar, abrir la ficha y bajar. El buscador no sugiere nada, las carátulas no tienen botón, y a quien juega en Switch se le dice «Apúntalos a mano en el catálogo», de uno en uno. «hades» también trae «Heroes VI - Shades of Darkness».
+- **Lo que no se importa no se puede apuntar:** ni la plataforma, ni las horas, ni las fechas, ni una partida, salvo dentro de una reseña.
+- **La ficha:** en el móvil, «Añadir a tu biblioteca» queda debajo de la primera pantalla, y «Escribir una reseña» está casi al final de la página.
+- **Tu cuenta:** no se puede cambiar el correo, la contraseña solo en esa página del admin, y para entrar hace falta el nombre de usuario, no vale el correo.
+- **El perfil con muchos juegos:** 22.844 px de alto, la biblioteca empieza a 3.276 px, «Mi biblioteca» lleva arriba del todo y no hay buscador ni filtro por plataforma.
+- **El repaso:** de uno en uno (a `tester_steam` le quedan 269) y sin pedir la nota.
+- **Las listas** no tienen página para descubrirlas, al contrario que las tier lists y los retos.
+
+**Dónde queda apuntado:** en `docs/propuestas.json` y su PDF, 7 propuestas nuevas:
+- «Fallos pequeños de la revisión como usuario (07/12/2026)», alta, con los ocho fallos;
+- «Añadir juegos sin entrar en cada ficha», alta;
+- «Apuntar a mano la plataforma, las horas, las fechas y cada partida», alta;
+- «La ficha: lo que vas a hacer, arriba», alta;
+- «Tu cuenta: cambiar la contraseña y el correo, y entrar con el correo», alta;
+- «Repaso de la biblioteca más rápido: la nota al terminar y de varios en varios», media;
+- «Una página de Listas para descubrirlas», media.
+
+Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (el buscador, el filtro por plataforma y «Mi biblioteca») y en «Borrar la cuenta, descargar mis datos y privacidad (RGPD)».
+
+**Qué falta (depende de ti):** decidir por dónde sigo. Lo que recomiendo: primero los ocho fallos, que son poca cosa; después «Añadir juegos sin entrar en cada ficha» y «La ficha: lo que vas a hacer, arriba», que son lo que más se nota al usarla.
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
+1. **La contraseña.** Entra con `tester` y abre http://localhost:8004/cuenta/password_change/: es la página del admin de Django. En Editar perfil no hay enlace a ella ni campo de correo.
+2. **La actividad.** Sin sesión, en http://localhost:8004/, mira «Lo último de la comunidad»: cinco «Tester Steam importó 1 juego de…» seguidos, y «Tester NextPlay empezó a jugar a Grand Theft Auto V» con una reseña de 50 horas debajo.
+3. **El registro.** Sin sesión, http://localhost:8004/cuenta/registro/: «150 carácteres» y «Su contraseña no puede…».
+4. **Añadir un juego.** Con `tester`, escribe «hades» arriba: no sale nada hasta pulsar Enter, y entre los resultados está «Heroes VI - Shades of Darkness». Para añadir uno hay que abrir su ficha.
+5. **La ficha en el móvil.** Abre http://localhost:8004/juegos/hollow-knight/ en el móvil, o con la ventana estrecha: para ver «Añadir a tu biblioteca» hay que bajar.
+6. **La reseña.** Con `tester`, añade a tu biblioteca un juego que no tengas y pulsa «Escribir una reseña», casi al final de su ficha: arriba pone «se guardan tu estado…».
+7. **Deseos y Retos.** Con `tester_steam`: en http://localhost:8004/biblioteca/lista-de-deseos/, Atomic Heart II dice «No está en tus tiendas»; en http://localhost:8004/retos/, «Tres de rol antes de Navidad» sale dos veces.
+8. **El perfil.** Con `tester_steam`, pulsa «Mi biblioteca» en Inicio: llegas arriba del perfil, y la biblioteca empieza unas cuatro pantallas más abajo, sin buscador.
+9. Si el servidor no responde, levántalo con el comando de la entrada de abajo.
 
 ---
 

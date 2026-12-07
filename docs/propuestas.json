@@ -32,6 +32,36 @@
     }
   },
   {
+    "titulo": "Fallos pequeños de la revisión como usuario (07/12/2026)",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "alta",
+    "tipo": "Fallos",
+    "resumen": "Ocho fallos pequeños que salen al usar NextPlay como un usuario más. Cada uno se arregla en poco rato y ninguno necesita migraciones.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Esto es lo que está mal hoy; las pegas de uso van en sus propias propuestas.",
+    "pasos": [
+      "Cambiar la contraseña: /cuenta/password_change/ sale con la plantilla del admin de Django («Sitio de administración de Django», «Ingrese su contraseña anterior…») y nada enlaza a ella. Plantillas propias (registration/password_change_form.html y password_change_done.html) y un enlace en Editar perfil.",
+      "Escribir una reseña sin horas importadas dice «Al publicarla se guardan tu estado en la biblioteca (completado): así quien la lea sabe con cuánto la escribiste». Sin horas: «se guarda tu estado…, para que quien la lea sepa en qué punto la escribiste».",
+      "Lista de deseos: «No está en tus tiendas» sale también en los juegos sin precio porque aún no han salido, que sí están en Steam (8 de los 96 deseos de tester_steam: Atomic Heart II, Resident Evil Veronica, tres DLC de Euro Truck Simulator 2…). Con fecha de salida futura, «Aún no ha salido»; si no, «Sin precio todavía».",
+      "Retos: el mismo reto sale en «De la gente que sigues» y en «Los más populares» («Tres de rol antes de Navidad»). Quitar de las populares los que ya salen arriba.",
+      "Actividad: una importación de un archivo sale como una tarjeta por tienda (cinco seguidas con el CSV de ejemplo: Epic, Otras tiendas, Battle.net, EA y GOG), en Siguiendo y en «Lo último de la comunidad» de la portada. Juntarlas en una: «importó 12 juegos de Epic, GOG y 3 tiendas más».",
+      "Actividad: si lleva reseña, la línea dice el estado («empezó a jugar a Grand Theft Auto V ★★★★★») y debajo va una reseña de 50 horas. Con reseña, «reseñó Grand Theft Auto V», con el estado como etiqueta.",
+      "Registro: los textos de ayuda son los de Django, de usted y con una falta («Requerido. 150 carácteres como máximo…», «Su contraseña no puede asemejarse…»). Textos propios, de tú.",
+      "Accesibilidad: Inicio no tiene título h1 (basta uno oculto), y el campo del emoji del estado de Editar perfil no tiene etiqueta."
+    ],
+    "notas": "Encontrados en la copia de revisión (puerto 8004) con cliente_nuevo y tester_steam. Un rastreo de 320 páginas con cuatro cuentas (sin sesión, tester_steam, cliente_nuevo y demo1), siguiendo los enlaces como un usuario, no encontró ningún enlace roto ni ningún error; la página más lenta en local fue «Qué jugar después» de tester_steam, 0,8 s.",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "Sin arreglar. Todos comprobados en la copia de revisión el 07/12/2026.",
+      "plan": [
+        "Una rama con un commit por fallo y su test donde se pueda: la actividad de una importación, el texto de la reseña, los retos repetidos y el mensaje de los deseos."
+      ],
+      "profundizar": [
+        "Un test que recorra los enlaces de todas las páginas con varias cuentas, como el rastreo de esta revisión, para que un enlace roto o un error salga en los tests."
+      ]
+    }
+  },
+  {
     "titulo": "Borrar la cuenta, descargar mis datos y privacidad (RGPD)",
     "fecha": "2026-10-17",
     "estado": "pendiente",
@@ -45,7 +75,7 @@
       "Página de privacidad: qué se guarda (IDs de Steam, PSN y Xbox; el NPSSO no se guarda), a qué servicios se llama (IGDB, IsThereAnyDeal, Steam, Sony, Microsoft) y cómo pedir el borrado.",
       "Enlaces en el pie de página."
     ],
-    "notas": "Si solo se usan las cookies de sesión y CSRF no hace falta banner de cookies; si algún día se añaden analíticas, sí.",
+    "notas": "Si solo se usan las cookies de sesión y CSRF no hace falta banner de cookies; si algún día se añaden analíticas, sí. 07/12/2026: «Borrar mi cuenta» y «Descargar mis datos» irían en la sección «Cuenta» de Editar perfil que propone «Tu cuenta: cambiar la contraseña y el correo, y entrar con el correo».",
     "revision": {
       "fecha": "2026-11-01",
       "hoy": "No hay ninguna de las tres cosas (el pie solo cita a IGDB). La base ayuda: casi todo cuelga del usuario con CASCADE y las señales ya borran del disco las imágenes del perfil, de las reseñas y de las publicaciones. El problema está en lo compartido: GameList.user y Challenge.creator también son CASCADE, así que borrar a alguien se lleva listas con colaboradores y retos con más participantes.",
@@ -61,6 +91,106 @@
         "Olvidar por partes: al desvincular una plataforma hoy se quedan sus juegos y sus horas. Ofrecer «borrar también lo importado de esta cuenta» y apagar el diario sin tener que irse.",
         "Exportar en un CSV que otros trackers entiendan: la portabilidad es un argumento a favor (Backloggd aún no la tiene) y sirve de copia personal.",
         "Edad mínima en el registro: en España son 14 años para consentir el tratamiento (LOPDGDD, art. 7), con una reforma en marcha para subirla a 16; comprobarlo antes de publicar."
+      ]
+    }
+  },
+  {
+    "titulo": "Añadir juegos sin entrar en cada ficha",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "alta",
+    "tipo": "Funcionalidad",
+    "resumen": "Para añadir un juego hay que buscarlo, abrir su ficha y bajar hasta «Añadir a tu biblioteca». Para quien no puede importar (Switch, físico) son decenas de fichas. Sugerencias al escribir en el buscador de arriba, con los estados a mano; un botón en cada carátula del catálogo; y una página «Añadir varios» con la búsqueda de las listas.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Añadir Hades costó buscarlo, abrir la ficha y bajar. Configurar NextPlay le dice a quien juega en Switch «Apúntalos a mano en el catálogo», de uno en uno. El editor de listas ya tiene lo que hace falta: busca mientras escribes y añade con un clic sin salir de la página.",
+    "pasos": [
+      "El buscador de arriba con sugerencias mientras escribes (HTMX, como el de las listas): los 6 primeros con su carátula y su año y, si no está en tu biblioteca, «Jugando», «Completado» y «Pendiente» para añadirlo sin salir. Enter sigue llevando al catálogo.",
+      "En las carátulas del catálogo, un botón «+» que abre los estados y marca el que ya tiene.",
+      "«Añadir varios», desde Configurar NextPlay › Tus juegos y desde la biblioteca vacía: la búsqueda del editor de listas, con un estado elegido arriba y «Añadido ✓» en cada uno. Pensada para quien juega en Switch o en físico.",
+      "Buscar por el principio de las palabras: hoy «hades» también trae «Might & Magic: Heroes VI - Shades of Darkness», porque contiene «shades».",
+      "Que el buscador encuentre también gente (por nombre o @usuario) y listas, en su propia pestaña de resultados."
+    ],
+    "notas": "Relacionada con «Encontrar a tus amigos de Steam y Xbox en NextPlay», que busca gente por sus cuentas; aquí es buscar por el nombre.",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "No hay sugerencias: el buscador de arriba es un formulario que lleva a /juegos/?q=. Las carátulas del catálogo no tienen botones. El editor de listas (lists.views.search) ya busca mientras escribes y añade con «+ Añadir».",
+      "plan": [
+        "Reutilizar la búsqueda del editor de listas para la biblioteca: la misma vista y plantilla con otro destino (library.views.set_status).",
+        "Primero el buscador de arriba y «Añadir varios»; las carátulas, después."
+      ],
+      "profundizar": [
+        "Atajo de teclado: «/» lleva al buscador.",
+        "En «Añadir varios», marcar varios a la vez y ponerles nota."
+      ]
+    }
+  },
+  {
+    "titulo": "Apuntar a mano la plataforma, las horas, las fechas y cada partida",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "alta",
+    "tipo": "Funcionalidad",
+    "resumen": "Lo que no llega importado no se puede apuntar fuera de una reseña: ni en qué plataforma lo jugaste, ni cuántas horas, ni cuándo lo empezaste y lo terminaste, ni una partida en el Diario. Que la caja de la biblioteca de la ficha lo permita.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Tras marcar Hades como Completado, la caja solo deja valorar, quitarlo, ponerlo en favoritos y añadirlo a una lista: la plataforma y las fechas solo están en el formulario de la reseña. Quien juega en Switch o en físico no tiene horas, ni Diario, ni Estadísticas que valgan, y los retos de horas no le cuentan.",
+    "pasos": [
+      "En la caja «En tu biblioteca», «Más detalles» plegado: plataforma, horas jugadas a mano (aparte de las importadas), «Lo empecé el» y «Lo terminé el».",
+      "«Apuntar una partida» en la ficha y en el Diario: fecha, duración y plataforma. Crea una PlaySession como las importadas, marcada como apuntada a mano.",
+      "La reseña toma la plataforma y las fechas de la biblioteca si ya están, y al revés, para no pedirlas dos veces.",
+      "Lo apuntado a mano no cuenta como horas verificadas, como ya pasa con las de un archivo (VERIFIED_SOURCES)."
+    ],
+    "notas": "Completa «Diario de partidas que se escribe solo», que se escribe con lo importado, con lo que no se puede importar.",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "Las rutas de la biblioteca (library/urls.py) solo cambian el estado, la nota, la reseña y los deseos. La plataforma y las fechas van en la reseña. LibraryEntry.extra_hours ya guarda horas que no vienen de una cuenta (las de un archivo).",
+      "profundizar": [
+        "Un «Estoy jugando» en el móvil que, al pararlo, apunta la partida con su duración.",
+        "Retos de horas que cuenten lo apuntado a mano, marcado como no verificado."
+      ]
+    }
+  },
+  {
+    "titulo": "La ficha: lo que vas a hacer, arriba",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "alta",
+    "tipo": "Diseño",
+    "resumen": "En el móvil, «Añadir a tu biblioteca» empieza a 865 px con una pantalla de 812: antes van la imagen, 13 plataformas, las pestañas, la carátula y las notas. Y tras valorar, «Escribir una reseña» está casi al final de la página. Subir los estados y poner la reseña en la misma caja.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». En Hollow Knight (móvil, 375 × 812) y en Hades (ordenador), lo principal de la ficha se hace después de bajar.",
+    "pasos": [
+      "En el móvil, los estados justo debajo del título, o una barra fija abajo con «Añadir» que los abre, y la imagen de arriba más baja.",
+      "Las plataformas, en una línea: «PC, PS5, Switch y 10 más», que se despliega.",
+      "En la caja de la biblioteca, «Escribir una reseña» al marcar Completado, Jugado o Abandonado, o al poner nota. Hoy está a 2.063 px de 2.532 en la ficha de Hades."
+    ],
+    "notas": "",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "Medido en la copia de revisión el 07/12/2026: en Hollow Knight, en el móvil, el primer estado está a 865 px; en Hades, en el ordenador, «Escribir una reseña» está a 2.063 px de 2.532.",
+      "profundizar": [
+        "Después de «Completado», preguntar en la misma caja la nota, la plataforma y cuándo lo terminaste, sin abrir nada (ver «Apuntar a mano la plataforma, las horas, las fechas y cada partida»)."
+      ]
+    }
+  },
+  {
+    "titulo": "Tu cuenta: cambiar la contraseña y el correo, y entrar con el correo",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "alta",
+    "tipo": "Seguridad",
+    "resumen": "Editar perfil no tiene una parte de cuenta. No se puede cambiar el correo, y los avisos van al del registro. Cambiar la contraseña solo existe en una página del admin a la que nada enlaza. Y para entrar hay que acordarse del nombre de usuario.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Es lo primero que se busca al cambiar de correo o al sospechar que alguien tiene tu contraseña.",
+    "pasos": [
+      "Una sección «Cuenta» en Editar perfil: el nombre de usuario (hoy en Perfil), el correo y «Cambiar la contraseña», con plantilla propia (ver «Fallos pequeños de la revisión como usuario (07/12/2026)»).",
+      "Cambiar el correo con confirmación: se manda un enlace al nuevo y no cambia hasta pulsarlo.",
+      "Entrar con el nombre de usuario o con el correo: un backend de autenticación que acepte los dos.",
+      "Un registro más corto: una sola contraseña con «Mostrar», y textos de ayuda propios.",
+      "Ahí irán también «Borrar mi cuenta» y «Descargar mis datos» (ver «Borrar la cuenta, descargar mis datos y privacidad (RGPD)»)."
+    ],
+    "notas": "Antes de abrir NextPlay hace falta además confirmar el correo al registrarse (ver «Antes de abrir: confirmar el correo y frenar el spam»).",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "En Editar perfil no hay campo de correo ni enlace a la contraseña. /cuenta/password_change/ existe (django.contrib.auth.urls), pero con la plantilla del admin. Recuperar la contraseña por correo sí tiene páginas propias.",
+      "profundizar": [
+        "Avisar por correo cuando cambian la contraseña o el correo de la cuenta.",
+        "Cerrar las demás sesiones al cambiar la contraseña."
       ]
     }
   },
@@ -956,12 +1086,14 @@
     "pasos": [
       "accounts.views.profile: cortar la lista ya filtrada y ordenada en tandas de 48 (el recuento de las pestañas sigue siendo el total).",
       "Botón «Cargar más» al final de la rejilla que pide la siguiente tanda con HTMX y la añade debajo, con el mismo patrón que social/_activities.html.",
-      "Mantener el estado, el idioma y el orden elegidos al pedir cada tanda."
+      "Mantener el estado, el idioma y el orden elegidos al pedir cada tanda.",
+      "Un buscador dentro de la biblioteca (por nombre) y un filtro por plataforma.",
+      "«Mi biblioteca» directo a la pestaña: un ancla o ?vista=biblioteca que abra el perfil en ella."
     ],
-    "notas": "La vista previa de Editar perfil ya enseña solo los primeros (PREVIEW_LIBRARY), así que no le afecta.",
+    "notas": "La vista previa de Editar perfil ya enseña solo los primeros (PREVIEW_LIBRARY), así que no le afecta. 07/12/2026, revisión como usuario: con 394 juegos, el perfil de tester_steam mide 22.844 px (371 KB de HTML y 440 imágenes, casi todas diferidas), y las pestañas de la biblioteca empiezan a 3.276 px, debajo de favoritos, jugando ahora, reseña destacada, listas, tier lists, logros y retos. «Mi biblioteca», en el menú de Inicio, lleva al principio del perfil. Y para encontrar un juego no hay buscador ni filtro por plataforma: solo estado, idioma y orden.",
     "revision": {
-      "fecha": "2026-11-01",
-      "hoy": "Sigue igual, pero en la revisión anterior exageré. Medido con tester_steam (348 juegos): 289 ms en el servidor y 23 consultas, 207 KB de HTML (23 KB comprimida) y casi todas sus 374 imágenes con carga diferida. No es urgente: lo que se nota hoy es lo larga que es la página, sobre todo en el móvil. Las consultas importarán cuando haya bibliotecas de miles de juegos.",
+      "fecha": "2026-12-07",
+      "hoy": "Sigue igual y la biblioteca ha crecido: con 394 juegos, el perfil de tester_steam mide 22.844 px y pesa 371 KB de HTML; en local tarda 0,6 s y hace 34 consultas. Lo que más se nota es encontrar un juego, sin buscador, y llegar a la biblioteca, a 3.276 px.",
       "plan": [
         "Tandas de 48 y «Cargar más» con hx-swap=beforeend y el mismo patrón que social/_activities.html; sin JavaScript, ?pagina=. Con hx-push-url, volver atrás no pierde el sitio. Esto solo ya resuelve lo que se nota hoy.",
         "Después, cuando haga falta: recuentos de las pestañas con una consulta agregada por estado y las cifras de la cabecera con agregados aparte, sin cargar las entradas.",
@@ -974,6 +1106,50 @@
         "Selección múltiple: marcar varios y pasarlos a un estado, a una lista o a un reto de una vez. Es lo que hace falta para ordenar una importación de 300 juegos.",
         "Vista en filas, con horas, última partida y logros, ordenable por columnas, además de las portadas.",
         "Agrupar por año de última partida o por plataforma: una biblioteca de cientos se recorre mucho mejor por tramos que en una sola rejilla."
+      ]
+    }
+  },
+  {
+    "titulo": "Repaso de la biblioteca más rápido: la nota al terminar y de varios en varios",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "media",
+    "tipo": "Funcionalidad",
+    "resumen": "El repaso pregunta de uno en uno (a tester_steam le quedan 269) y no aprovecha para pedir la nota. Estrellas opcionales al pulsar «Lo terminé» o «Lo dejé», y una vista en rejilla para marcar varios a la vez.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Después de importar, poner orden en cientos de juegos es lo que más pereza da, y las notas alimentan «Qué jugar después».",
+    "pasos": [
+      "Tras «Lo terminé» o «Lo dejé», las estrellas en la misma tarjeta, que se pueden saltar, antes de pasar al siguiente.",
+      "«Repasar en rejilla»: las carátulas de lo que queda, con casillas y una barra abajo («Jugado», «Al pendiente», «Lo terminé»).",
+      "Atajos de teclado en el de uno en uno: T, D, J, P y S."
+    ],
+    "notas": "",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "library.views.tidy pregunta de uno en uno con cinco botones (Lo terminé, Lo dejé, Sigo jugando, Al pendiente, Saltar); a tester_steam le quedan 269.",
+      "profundizar": [
+        "Empezar el repaso por lo que más ayuda: los de más horas y los que están en «Jugando» sin jugar."
+      ]
+    }
+  },
+  {
+    "titulo": "Una página de Listas para descubrirlas",
+    "fecha": "2026-12-07",
+    "estado": "pendiente",
+    "prioridad": "media",
+    "tipo": "Funcionalidad",
+    "resumen": "Las tier lists y los retos tienen su página y su sitio en el menú de arriba; las listas normales no: solo se ven en el perfil de cada uno o en la pestaña Listas de un juego. Una página /listas/ con las más gustadas, las nuevas y las de la gente que sigues, y «Listas» en el menú.",
+    "motivo": "Revisión como usuario del 07/12/2026: el usuario pidió «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo». Las listas son una de las cuatro cosas que el usuario quiere al nivel de Backloggd, y hoy no hay forma de encontrar listas de otros si no sabes de quién son.",
+    "pasos": [
+      "Una vista en /listas/, como la de tier lists: «Las más gustadas», «Nuevas» y «De la gente que sigues», de 20 en 20.",
+      "«Listas» en el menú de arriba, junto a Tier lists.",
+      "Filtrar por juego («listas con Hollow Knight»), con la pestaña Listas de la ficha."
+    ],
+    "notas": "",
+    "revision": {
+      "fecha": "2026-12-07",
+      "hoy": "lists/urls.py tiene tier-lists/ (explore) pero ninguna página de listas: solo u/<usuario>/listas/<id>/ y juegos/<slug>/listas/.",
+      "profundizar": [
+        "Listas destacadas en la portada para quien llega sin cuenta, que hoy solo ve Populares y la actividad."
       ]
     }
   },
