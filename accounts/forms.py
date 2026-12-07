@@ -1,14 +1,15 @@
-"""Formularios de las cuentas: el de Registro (SignupForm), el de Editar perfil (ProfileForm: datos, apariencia,
-escaparate, redes, privacidad y avisos, también para su vista previa), el del paso «Tu perfil» de Configurar NextPlay
-(SetupProfileForm) y el de la cuenta de otra plataforma (PlatformAccountForm), en Cuentas vinculadas de Editar perfil y
-en el modal «Vincular cuentas» del Perfil.
+"""Formularios de las cuentas: los de Registro (SignupForm), Iniciar sesión (LoginForm), Cambiar contraseña
+(PasswordForm) y la contraseña nueva de Recuperar contraseña (NewPasswordForm), todos con los textos de NextPlay, de
+tú; el de Editar perfil (ProfileForm: datos, apariencia, escaparate, redes, privacidad y avisos, también para su vista
+previa), el del paso «Tu perfil» de Configurar NextPlay (SetupProfileForm) y el de la cuenta de otra plataforma
+(PlatformAccountForm), en Cuentas vinculadas de Editar perfil y en el modal «Vincular cuentas» del Perfil.
 """
 
 import re
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, SetPasswordForm, UserCreationForm
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import F, Q
 from django.urls import reverse
@@ -39,6 +40,27 @@ class SignupForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "email")
+        # Los avisos de Django para el usuario: «Introduza un nombre de usuario válido…» y «Ya existe un usuario con
+        # este nombre».
+        error_messages = {
+            "username": {
+                "invalid": "Solo puede llevar letras, números y los signos @ . + - _ (sin espacios).",
+                "unique": "Ese nombre de usuario ya lo tiene otra persona: prueba con otro.",
+            },
+        }
+
+    def __init__(self, *args, **kwargs):
+        """Cambia los textos de ayuda de Django, de usted y con alguna falta («Requerido. 150 carácteres como
+        máximo…», «Para verificar, introduzca la misma contraseña anterior»), por los de NextPlay. La ayuda de la
+        contraseña sale de sus reglas (accounts/passwords.py).
+
+        Pantallas: Registro.
+        """
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = "Es el de la dirección de tu perfil. Letras, números y @ . + - _, sin espacios."
+        self.fields["email"].help_text = "Para recuperar la contraseña si la olvidas y para los avisos que pidas por correo."
+        self.fields["password2"].label = "Repite la contraseña"
+        self.fields["password2"].help_text = ""
 
     def clean_email(self):
         """Pasa el correo a minúsculas y rechaza el registro si ya hay una cuenta con ese correo.
@@ -49,6 +71,54 @@ class SignupForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Ya existe una cuenta con este correo.")
         return email
+
+
+class LoginForm(AuthenticationForm):
+    """Entrar (cuenta/login/) con el aviso de NextPlay si el usuario o la contraseña no son: el de Django dice «Por
+    favor, introduzca un nombre de usuario y clave correctos. Observe que ambos campos pueden ser sensibles a
+    mayúsculas»."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "El usuario o la contraseña no son correctos. Ojo con las mayúsculas, que cuentan.",
+    }
+
+
+class NewPasswordMixin:
+    """La contraseña nueva, dos veces, con los textos de NextPlay: la segunda se llama «Repite la nueva» y pierde la
+    ayuda de Django («Para verificar, introduzca la misma contraseña anterior»). La de la primera sale de las reglas
+    de accounts/passwords.py."""
+
+    def __init__(self, *args, **kwargs):
+        """Cambia la etiqueta de la repetición y le quita la ayuda.
+
+        Pantallas: Cambiar contraseña, Recuperar contraseña.
+        """
+        super().__init__(*args, **kwargs)
+        self.fields["new_password2"].label = "Repite la nueva"
+        self.fields["new_password2"].help_text = ""
+
+
+class NewPasswordForm(NewPasswordMixin, SetPasswordForm):
+    """La contraseña nueva que se elige con el enlace del correo de Recuperar contraseña (cuenta/reset/…/)."""
+
+
+class PasswordForm(NewPasswordMixin, PasswordChangeForm):
+    """Cambiar la contraseña (cuenta/password_change/) con los textos de NextPlay, de tú: el de Django pide la
+    «Contraseña antigua» y, si no es, dice «Su contraseña antigua es incorrecta. Por favor, vuelva a introducirla»."""
+
+    error_messages = {
+        **PasswordChangeForm.error_messages,
+        "password_incorrect": "Esa no es tu contraseña actual. Vuelve a escribirla.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        """Llama «Contraseña actual» a la de ahora (Django la llama «Contraseña antigua»).
+
+        Pantallas: Cambiar contraseña.
+        """
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Contraseña actual"
 
 
 class ProfileForm(forms.ModelForm):
@@ -86,7 +156,10 @@ class ProfileForm(forms.ModelForm):
             **{f"{name}_{part}": forms.HiddenInput for name in IMAGE_FIELDS for part in ("x", "y")},
             **{f"{name}_zoom": forms.NumberInput(attrs={"type": "range", "step": 5}) for name in IMAGE_FIELDS},
             "bio": forms.Textarea(attrs={"rows": 4}),
-            "status_emoji": forms.TextInput(attrs={"placeholder": "🎮", "class": "emoji-input"}),
+            # Sin etiqueta propia a la vista (la del campo, «Estado», es la del texto): la lleva para los lectores.
+            "status_emoji": forms.TextInput(
+                attrs={"placeholder": "🎮", "class": "emoji-input", "aria-label": "Emoji del estado"},
+            ),
             "status_text": forms.TextInput(attrs={"placeholder": "Platineando Bloodborne"}),
             "pronouns": forms.TextInput(attrs={"placeholder": "él, ella, elle…"}),
             "location": forms.TextInput(attrs={"placeholder": "Madrid"}),

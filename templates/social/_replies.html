@@ -1,8 +1,8 @@
 {% load reviews %}
 {# Respuestas de un hilo o de una pregunta (social.community.replies_context) y el formulario para responder. En las preguntas, la que le ha servido a quien pregunta va la primera. #}
 {# Cada una lleva cómo iba su autor con el juego, la cita de lo que contesta y, si va por delante de quien lee, va plegada. Con HTMX se cambia entero al responder, borrar o elegir la que ha servido #}
-{# y, con oob, también el contador de la cabecera del hilo. Necesita post, replies, reply_count y reply_form; reply_target es la respuesta a la que contesta el formulario (con ?responder=). #}
-{% if oob %}<span id="thread-reply-count-{{ post.pk }}" hx-swap-oob="true">{{ reply_count }}</span>{% endif %}
+{# y, con oob, también lo de la cabecera del hilo: el contador y, en las preguntas, si está resuelta (_question_state.html). Necesita post, replies, reply_count y reply_form; reply_target es la respuesta a la que contesta el formulario (con ?responder=). #}
+{% if oob %}<span id="thread-reply-count-{{ post.pk }}" hx-swap-oob="true">{{ reply_count }}</span>{% if post.is_question %}{% include "social/_question_state.html" %}{% endif %}{% endif %}
 <div class="replies" id="replies-box">
   <h2>Respuestas <span class="muted">{{ reply_count }}</span></h2>
   {% for reply in replies %}

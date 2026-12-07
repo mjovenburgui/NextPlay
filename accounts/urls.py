@@ -1,7 +1,8 @@
 """Direcciones de las cuentas. Pantallas: Registro (cuenta/registro/), Configurar NextPlay (cuenta/configurar/, con sus
 pasos juegos/, tiendas/ y listo/), Editar perfil (cuenta/perfil/, con su vista previa y las imágenes de un juego para la
-cabecera), Juegos importados (cuenta/juegos-importados/), Avisos (avisos/), Iniciar sesión y Recuperar contraseña (las
-de Django, en cuenta/), Importar desde un archivo (cuenta/importar-archivo/) y Perfil (u/<usuario>/). La extensión de
+cabecera), Juegos importados (cuenta/juegos-importados/), Avisos (avisos/), Iniciar sesión, Cambiar contraseña y
+Recuperar contraseña (las de Django, en cuenta/), Importar desde un archivo (cuenta/importar-archivo/) y Perfil
+(u/<usuario>/). La extensión de
 Playnite manda la biblioteca a api/playnite/. El resto son acciones de botones: favoritos, tiendas, logros de la Ficha
 del juego, dónde juegas («¿Dónde juegas?», en Vincular cuentas), «No me hace falta» del recordatorio de Inicio y
 vincular, importar o desvincular Steam, PlayStation, Xbox, GOG, Epic Games y otras plataformas. NextPlay como aplicación
@@ -9,9 +10,10 @@ cuelga de la raíz: su manifiesto (manifest.webmanifest), su service worker (sw.
 avisos push de cada dispositivo, de avisos/push/.
 """
 
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-from . import views
+from . import forms, views
 
 urlpatterns = [
     path("cuenta/registro/", views.signup, name="signup"),
@@ -63,7 +65,20 @@ urlpatterns = [
     path("cuenta/donde-juegas/", views.play_platforms, name="play_platforms"),
     path("cuenta/plataformas/anadir/", views.platform_add, name="platform_add"),
     path("cuenta/plataformas/<str:platform>/quitar/", views.platform_remove, name="platform_remove"),
-    # login, logout and the password reset flow
+    # Entrar, cambiar la contraseña y elegir la nueva al recuperarla son las vistas de Django con los formularios de
+    # NextPlay (textos de tú). Van antes del include, en las mismas direcciones, para ganar a las de Django.
+    path("cuenta/login/", auth_views.LoginView.as_view(authentication_form=forms.LoginForm), name="login"),
+    path(
+        "cuenta/password_change/",
+        auth_views.PasswordChangeView.as_view(form_class=forms.PasswordForm),
+        name="password_change",
+    ),
+    path(
+        "cuenta/reset/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(form_class=forms.NewPasswordForm),
+        name="password_reset_confirm",
+    ),
+    # Las de Django tal cual: salir, «Contraseña cambiada» y los demás pasos de recuperar la contraseña.
     path("cuenta/", include("django.contrib.auth.urls")),
     path("u/<str:username>/", views.profile, name="profile"),
     path("u/<str:username>/resumen/<int:year>/", views.year_summary, name="year_summary"),

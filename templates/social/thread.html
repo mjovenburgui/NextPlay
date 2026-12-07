@@ -15,9 +15,7 @@
         <p class="thread-back"><a href="{% url 'social:community' game.slug %}">{% include "_icon.html" with name="back" %} Comunidad de {{ game.name }}</a></p>
         <p class="thread-flags">
           <span class="thread-kind{% if post.is_question %} is-question{% endif %}">{{ post.get_kind_display }}</span>
-          {% if post.is_question %}
-            {% if post.answer_id %}<span class="thread-flag is-solved">{% include "_icon.html" with name="check" %} Resuelta</span>{% else %}<span class="thread-flag">Sin resolver</span>{% endif %}
-          {% endif %}
+          {% if post.is_question %}{% include "social/_question_state.html" %}{% endif %}
           {% if post.pinned %}<span class="thread-flag">{% include "_icon.html" with name="pin" %} Fijado</span>{% endif %}
           {% if post.closed %}<span class="thread-flag">Cerrado</span>{% endif %}
         </p>

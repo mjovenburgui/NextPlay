@@ -19,7 +19,7 @@ from PIL import Image
 from accounts import matching
 from accounts.models import Achievement, ExternalTitle, ImportedTitle, Notification, Profile, UnlockedAchievement
 from challenges.models import Challenge, Participation
-from games.models import STEAM_DECK_SLUG, Game, GameMode, GamePrice, Genre, Platform
+from games.models import STEAM_DECK_SLUG, Game, GameMode, GamePrice, GameStatus, Genre, Platform
 from social.models import Activity
 
 from . import backlog, diary, markup, reminders, stats, taste, wishlist
@@ -239,6 +239,27 @@ class ReviewTests(TestCase):
         self.assertEqual(LibraryEntry.objects.get().rating, 9)  # la nota de la reseña pasa a la biblioteca
         # Una segunda reseña del mismo juego empieza marcada como rejugada.
         self.assertContains(self.client.get(self.new_url), 'name="is_replay" id="id_is_replay" checked')
+
+    def test_the_editor_says_what_publishing_saves(self):
+        entry = LibraryEntry.objects.create(user=self.user, game=self.game, status=LibraryEntry.Status.COMPLETED)
+        self.client.force_login(self.user)
+        # Sin horas importadas, solo el estado (y en singular).
+        response = self.client.get(self.new_url)
+        self.assertContains(
+            response,
+            "Al publicarla se guarda tu estado en la biblioteca (completado), para que quien la lea sepa en qué punto"
+            " la escribiste.",
+        )
+        self.assertNotContains(response, "con cuánto la escribiste")
+        entry.steam_playtime_minutes = 720
+        entry.save()
+        response = self.client.get(self.new_url)
+        self.assertContains(
+            response,
+            "Al publicarla se guardan tu estado en la biblioteca (completado) y tus 12 h jugadas, que vienen de tus"
+            " importaciones:",
+        )
+        self.assertNotContains(response, "en qué punto")
 
     def test_drafts_stay_private_until_published(self):
         LibraryEntry.objects.create(user=self.user, game=self.game)
@@ -840,7 +861,27 @@ class WishlistTests(TestCase):
         names = [row["wish"].game.name for row in response.context["rows"]]
         self.assertEqual(names, ["Hades", "Celeste"])
         self.assertContains(response, "Por debajo de tu límite")
-        self.assertContains(response, "Sin precio")
+        self.assertContains(response, "Sin fecha de salida")  # Celeste, sin precio ni fecha
+
+    def test_games_without_a_price_say_why(self):
+        today = timezone.localdate()
+        cases = {
+            "Sale el año que viene": ({"first_release_date": today + timedelta(days=300)}, "Aún no ha salido"),
+            "Anunciado sin fecha": ({}, "Sin fecha de salida"),
+            "Cancelado del todo": ({"game_status": GameStatus.CANCELLED}, "Cancelado"),
+            "Recién salido": ({"first_release_date": today - timedelta(days=3)}, "Sin precio todavía"),
+            "Publicado sin fecha": ({"game_status": GameStatus.RELEASED}, "Sin precio todavía"),
+        }
+        for number, (name, (fields, _)) in enumerate(cases.items()):
+            game = Game.objects.create(name=name, slug=f"sin-precio-{number}", **fields)
+            WishlistItem.objects.create(user=self.user, game=game)
+        # Con tiendas elegidas, igual: «No está en tus tiendas» es solo para los que vende otra.
+        self.user.profile.shops = [35]
+        self.user.profile.save()
+        response = self.client.get(reverse("library:wishlist"))
+        reasons = {row["wish"].game.name: row["no_price"] for row in response.context["rows"]}
+        self.assertEqual(reasons, {name: reason for name, (_, reason) in cases.items()})
+        self.assertNotContains(response, "No está en tus tiendas")
 
     def test_games_from_the_steam_wishlist_are_marked_and_sorted_like_on_steam(self):
         third = Game.objects.create(name="Celeste 2", slug="celeste-2")

@@ -15,8 +15,12 @@
         <h1><a href="{{ game.get_absolute_url }}">{{ game.name }}</a></h1>
         {% if entry %}
           <p class="help">
-            Al publicarla se guardan tu estado en la biblioteca ({{ entry.get_status_display|lower }}){% if entry.playtime_hours is not None %} y tus {{ entry.playtime_hours|floatformat:"-1" }} h jugadas, que vienen de tus importaciones{% endif %}:
-            así quien la lea sabe con cuánto la escribiste.
+            {% if entry.playtime_hours is not None %}
+              Al publicarla se guardan tu estado en la biblioteca ({{ entry.get_status_display|lower }}) y tus {{ entry.playtime_hours|floatformat:"-1" }} h jugadas, que vienen de tus importaciones:
+              así quien la lea sabe con cuánto la escribiste.
+            {% else %}
+              Al publicarla se guarda tu estado en la biblioteca ({{ entry.get_status_display|lower }}), para que quien la lea sepa en qué punto la escribiste.
+            {% endif %}
           </p>
         {% endif %}
       </div>

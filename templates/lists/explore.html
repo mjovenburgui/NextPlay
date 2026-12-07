@@ -5,7 +5,8 @@
 
 {% block content %}
   {# Pestaña Tier lists (lists.views.explore): las tuyas, las de la gente que sigues y las abiertas a la comunidad, de las que #}
-  {# tienen más versiones a las últimas. Cada tarjeta lleva su tablero en miniatura (lists/_tier_card.html). #}
+  {# tienen más versiones a las últimas, cada una en una sola sección. Cada tarjeta lleva su tablero en miniatura #}
+  {# (lists/_tier_card.html). #}
   <div class="tier-lists-page">
     <header class="page-head">
       <div>
@@ -46,13 +47,15 @@
       </section>
     {% endif %}
 
-    <section class="card-box">
-      <header class="box-head"><h2>Abiertas a la comunidad</h2></header>
-      {% if recent %}
-        <div class="tier-lists-grid">{% for game_list in recent %}{% include "lists/_tier_card.html" %}{% endfor %}</div>
-      {% else %}
-        <p class="muted small box-empty">Aún no hay ninguna{% if user.is_authenticated %} de otra persona{% endif %}. Abre una tuya en su editor, con «Abierta a la comunidad»: puedes dejar los juegos sin colocar para que la haga la gente.</p>
-      {% endif %}
-    </section>
+    {% if recent or not open_above %}
+      <section class="card-box">
+        <header class="box-head"><h2>Abiertas a la comunidad</h2></header>
+        {% if recent %}
+          <div class="tier-lists-grid">{% for game_list in recent %}{% include "lists/_tier_card.html" %}{% endfor %}</div>
+        {% else %}
+          <p class="muted small box-empty">Aún no hay ninguna{% if user.is_authenticated %} de otra persona{% endif %}. Abre una tuya en su editor, con «Abierta a la comunidad»: puedes dejar los juegos sin colocar para que la haga la gente.</p>
+        {% endif %}
+      </section>
+    {% endif %}
   </div>
 {% endblock %}

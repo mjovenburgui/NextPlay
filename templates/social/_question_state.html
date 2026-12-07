@@ -1,0 +1,2 @@
+{# Si la pregunta post está resuelta o sin resolver, en la cabecera de su página (social/thread.html). Con oob también la manda _replies.html, y así HTMX la cambia a la vez que las respuestas al elegir o quitar la que ha servido, o al borrarla. #}
+<span class="thread-flag{% if post.answer_id %} is-solved{% endif %}" id="question-state-{{ post.pk }}"{% if oob %} hx-swap-oob="true"{% endif %}>{% if post.answer_id %}{% include "_icon.html" with name="check" %} Resuelta{% else %}Sin resolver{% endif %}</span>

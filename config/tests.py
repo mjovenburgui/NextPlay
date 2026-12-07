@@ -1,6 +1,7 @@
 """Tests del proyecto que no son de ninguna app: las páginas de error propias (404.html, 500.html y la de formulario
-caducado, config.views.csrf_failure), que cada función diga a qué pantallas afecta y que los formularios que recargan la
-página avisen mientras trabajan (el script de base.html y los data-busy de sus botones)."""
+caducado, config.views.csrf_failure), que cada función diga a qué pantallas afecta, que los formularios que recargan la
+página avisen mientras trabajan (el script de base.html y los data-busy de sus botones) y lo que faltaba para los
+lectores de pantalla (el título de Inicio y la etiqueta del emoji del estado)."""
 
 import importlib.util
 from pathlib import Path
@@ -70,6 +71,21 @@ class ErrorPagesTests(TestCase):
         response = client.post(reverse("edit_profile"), {"display_name": "Ana"})
         self.assertContains(response, "El formulario ha caducado", status_code=403)
         self.assertContains(response, "Salir", status_code=403)  # con la sesión iniciada, como siempre
+
+
+class ScreenReaderTests(TestCase):
+    """Lo que encontró la revisión como usuario del 07/12/2026: Inicio no tenía título h1 y el emoji del estado de
+    Editar perfil no tenía etiqueta."""
+
+    def test_home_has_a_hidden_title_with_and_without_session(self):
+        title = '<h1 class="visually-hidden">Inicio</h1>'
+        self.assertContains(self.client.get(reverse("home")), title)
+        self.client.force_login(get_user_model().objects.create_user("ana", "ana@example.com", "x"))
+        self.assertContains(self.client.get(reverse("home")), title)
+
+    def test_the_status_emoji_has_a_label(self):
+        self.client.force_login(get_user_model().objects.create_user("ana", "ana@example.com", "x"))
+        self.assertContains(self.client.get(reverse("edit_profile")), 'aria-label="Emoji del estado"')
 
 
 class BusyFormsTests(TestCase):

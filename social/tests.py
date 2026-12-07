@@ -337,6 +337,8 @@ class ActivityTests(TestCase):
         review = Review.objects.get()
         item = Activity.objects.get()
         self.assertEqual((item.status, item.rating, item.review), ("completed", 9, review))
+        # Con reseña dice «reseñó», y el estado va de etiqueta.
+        self.assertEqual((item.summary, item.status_label), ("reseñó Hades", "Completado"))
         self.client.post(reverse("library:review_edit", args=[review.pk]), {"text": "Genial de verdad.", "publicar": ""})
         self.assertEqual(Activity.objects.count(), 1)
 
@@ -381,7 +383,10 @@ class ActivityTests(TestCase):
             ImportedTitle.objects.create(user=self.ana, title=title, minutes=minutes)
         matching.update_library(self.ana, "steam", record_activity=True)
         item = Activity.objects.get()
-        self.assertEqual(item.data, {"platform": "steam", "count": 2, "games": [self.hades.pk, self.celeste.pk]})
+        self.assertEqual(
+            item.data,
+            {"platform": "steam", "platforms": {"steam": 2}, "count": 2, "games": [self.hades.pk, self.celeste.pk]},
+        )
         self.assertEqual(item.summary, "importó 2 juegos de Steam")
         # Las correcciones del emparejamiento no la piden.
         hollow = Game.objects.create(name="Hollow Knight", slug="hollow-knight")
@@ -390,13 +395,36 @@ class ActivityTests(TestCase):
         self.assertEqual(matching.update_library(self.ana, "steam"), (1, 0))
         self.assertEqual(Activity.objects.get().data["count"], 2)
 
-    def test_imports_right_after_add_up_per_platform(self):
+    def test_imports_right_after_add_up_in_one_card(self):
         activity.games_imported(self.ana, "steam", [LibraryEntry(game=self.hades, steam_playtime_minutes=60)])
         activity.games_imported(self.ana, "steam", [LibraryEntry(game=self.celeste, steam_playtime_minutes=5)])
         self.assertEqual(Activity.objects.get().data["count"], 2)
+        # Otra plataforma justo después (otra cuenta, o la siguiente tienda de un archivo) va a la misma tarjeta.
         activity.games_imported(self.ana, "psn", [LibraryEntry(game=self.celeste, psn_playtime_minutes=5)])
         activity.games_imported(self.ana, "psn", [])
+        item = Activity.objects.get()
+        self.assertEqual((item.data["count"], item.data["platforms"]), (3, {"steam": 2, "psn": 1}))
+        self.assertEqual(item.summary, "importó 3 juegos de Steam y PlayStation")
+        # Pasada la hora, otra.
+        Activity.objects.update(updated_at=timezone.now() - activity.MERGE_WINDOW - timedelta(minutes=1))
+        activity.games_imported(self.ana, "xbox", [LibraryEntry(game=self.hades, xbox_playtime_minutes=5)])
         self.assertEqual(Activity.objects.count(), 2)
+
+    def test_a_file_import_is_one_card_for_all_its_stores(self):
+        rows = [("epic", 5), ("otras", 4), ("battlenet", 1), ("ea", 1), ("gog", 2)]
+        for platform, count in rows:
+            activity.games_imported(self.ana, platform, [LibraryEntry(game=self.hades)] * count)
+        item = Activity.objects.get()
+        self.assertEqual(item.import_count, 13)
+        self.assertEqual(item.summary, "importó 13 juegos de Epic Games, GOG y 3 más")
+        # Con tres o menos, todas; «Otras tiendas», la última y en minúscula.
+        item.data["platforms"] = {"otras": 4, "gog": 2, "epic": 5}
+        self.assertEqual(item.import_sources, "Epic Games, GOG y otras tiendas")
+        item.data["platforms"] = {"otras": 4}
+        self.assertEqual(item.import_sources, "otras tiendas")
+        # Las de antes, con una sola plataforma y sin «platforms».
+        item.data = {"platform": "steam", "count": 129, "games": []}
+        self.assertEqual(item.import_sources, "Steam")
 
     def test_status_changes_made_by_an_import_are_not_activity(self):
         entry = LibraryEntry.objects.create(user=self.ana, game=self.hades)
@@ -418,7 +446,9 @@ class ActivityTabTests(TestCase):
         review = Review.objects.create(user=self.ana, game=self.hades, rating=9, text="Una **joya**.", published_at=timezone.now())
         Activity.objects.create(user=self.ana, kind="game", game=self.hades, status="completed", rating=9, review=review)
         response = self.client.get(self.url())
-        self.assertContains(response, "Terminó")
+        self.assertContains(response, "Reseñó")
+        self.assertNotContains(response, "Terminó")
+        self.assertContains(response, '<span class="pill pill-status st-completed">Completado</span>')
         self.assertContains(response, f'class="activity-game" href="{self.hades.get_absolute_url()}"')
         self.assertContains(response, "Una joya.")
         self.assertContains(response, review.get_absolute_url())
@@ -1291,16 +1321,22 @@ class CommunityTests(TestCase):
             "Con tres llaves de Ctonia.", "Con la llave del jefe.",
         ])
         self.assertContains(response, "Le ha servido a ana")
+        self.assertContains(response, f'<span class="thread-flag is-solved" id="question-state-{question.pk}">')
         self.assertContains(self.client.get(reverse("social:community", args=["hades"])), "Resuelta")
-        # Pulsarlo otra vez la desmarca, y volver a elegirla no repite el aviso.
-        self.client.post(choose, HTTP_HX_REQUEST="true")
+        # Pulsarlo otra vez la desmarca, y volver a elegirla no repite el aviso. Con HTMX, la cabecera de la pregunta
+        # cambia a la vez que las respuestas, sin recargar.
+        oob = f'id="question-state-{question.pk}" hx-swap-oob="true"'
+        response = self.client.post(choose, HTTP_HX_REQUEST="true")
         self.assertIsNone(Post.objects.get(pk=question.pk).answer)
-        self.client.post(choose)
+        self.assertContains(response, f'<span class="thread-flag" {oob}>Sin resolver</span>')
+        response = self.client.post(choose, HTTP_HX_REQUEST="true")
+        self.assertContains(response, f'<span class="thread-flag is-solved" {oob}>')
         self.assertEqual(Notification.objects.filter(kind=Notification.Kind.ANSWER_CHOSEN).count(), 1)
-        # Si se borra, la pregunta vuelve a estar sin resolver.
+        # Si se borra, la pregunta vuelve a estar sin resolver, también en la cabecera.
         self.client.force_login(self.eva)
-        self.client.post(reverse("social:reply_delete", args=[eva_answer.pk]))
+        response = self.client.post(reverse("social:reply_delete", args=[eva_answer.pk]), HTTP_HX_REQUEST="true")
         self.assertIsNone(Post.objects.get(pk=question.pk).answer)
+        self.assertContains(response, f'<span class="thread-flag" {oob}>Sin resolver</span>')
         # Solo borran quien la escribió y quien preguntó.
         self.assertEqual(self.client.post(reverse("social:reply_delete", args=[luis_answer.pk])).status_code, 403)
 

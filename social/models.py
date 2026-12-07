@@ -564,13 +564,26 @@ class Activity(models.Model):
     def verb(self):
         """Qué hizo con el juego, en minúscula: (lo que va antes del nombre del juego, lo que va después).
 
-        Con un estado, lo de STATUS_VERBS; si no, «reseñó» si publicó una reseña que se puede leer, o «valoró».
+        «reseñó» si publicó una reseña que se puede leer, que es lo que va debajo (su estado sale aparte, como
+        etiqueta: status_label); si no, con un estado, lo de STATUS_VERBS, o «valoró». Antes, con estado y reseña,
+        decía «empezó a jugar a Grand Theft Auto V» encima de una reseña de 50 horas.
 
         Pantallas: Inicio (feed: qué hizo con el juego), Perfil (pestaña Actividad).
         """
+        if self.review:
+            return ("reseñó", "")
         if self.status in self.STATUS_VERBS:
             return self.STATUS_VERBS[self.status]
-        return ("reseñó", "") if self.review else ("valoró", "")
+        return ("valoró", "")
+
+    @property
+    def status_label(self):
+        """El estado como etiqueta («Completado», «Jugando»…) cuando la línea dice «reseñó», para que no se pierda;
+        vacío si no hay reseña o no hay estado.
+
+        Pantallas: Inicio (feed: qué hizo con el juego), Perfil (pestaña Actividad).
+        """
+        return self.get_status_display() if self.status and self.review else ""
 
     @property
     def shown_rating(self):
@@ -585,11 +598,26 @@ class Activity(models.Model):
 
     @property
     def platform_name(self):
-        """Nombre de la plataforma de una importación («Steam», «PlayStation» o «Xbox»).
+        """Nombre de la plataforma de unos logros («Steam», «PlayStation» o «Xbox») o de la primera de una importación.
 
-        Pantallas: Inicio (feed: actividades de importación), Perfil (pestaña Actividad).
+        Pantallas: Inicio (feed: actividades de logros), Perfil (pestaña Actividad).
         """
         return HOURS_SOURCES.get(self.data.get("platform"), "")
+
+    @property
+    def import_sources(self):
+        """De dónde vienen los juegos de una importación, para su línea: «Steam», «Steam y PlayStation», «Epic Games,
+        GOG y EA app» o, con más de tres, las dos que más juegos trajeron y cuántas más («Epic Games, GOG y 3 más»).
+        «Otras tiendas» va la última y en minúscula («GOG y otras tiendas»).
+
+        Pantallas: Inicio (feed: actividades de importación), Perfil (pestaña Actividad), Panel de administración.
+        """
+        counts = self.data.get("platforms") or {self.data.get("platform", ""): self.import_count}
+        keys = sorted(counts, key=lambda key: (key == "otras", -counts[key]))
+        names = ["otras tiendas" if key == "otras" else HOURS_SOURCES.get(key, key) for key in keys]
+        if len(names) > 3:
+            names = names[:2] + [f"{len(names) - 2} más"]
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " y " + names[-1]
 
     @property
     def import_count(self):
@@ -607,7 +635,7 @@ class Activity(models.Model):
         Pantallas: Panel de administración (lo que hizo cada actividad, en una línea).
         """
         if self.kind == self.Kind.IMPORT:
-            return f"importó {self.import_count} juegos de {self.platform_name}"
+            return f"importó {self.import_count} juegos de {self.import_sources}"
         if self.kind == self.Kind.POST:
             return f"publicó sobre {self.game}" if self.game_id else "publicó"
         if self.kind == self.Kind.LIST:

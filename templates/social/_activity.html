@@ -15,7 +15,7 @@
     {% elif activity.kind == "import" %}
       <p class="activity-line">
         {% if show_user %}<a class="activity-author" href="{{ activity.user.profile.get_absolute_url }}">{{ activity.user.profile.name }}</a> importó{% else %}Importó{% endif %}
-        <strong>{{ activity.import_count }} juego{{ activity.import_count|pluralize }}</strong> de {{ activity.platform_name }}
+        <strong>{{ activity.import_count }} juego{{ activity.import_count|pluralize }}</strong> de {{ activity.import_sources }}
       </p>
       {% if activity.cover_games %}
         {# Las portadas de los más jugados. #}
@@ -94,6 +94,8 @@
           {% if show_user %}<a class="activity-author" href="{{ activity.user.profile.get_absolute_url }}">{{ activity.user.profile.name }}</a> {{ verb.0 }}{% else %}{{ verb.0|capfirst }}{% endif %}
           <a class="activity-game" href="{{ activity.game.get_absolute_url }}">{{ activity.game.name }}</a>{% if verb.1 %} {{ verb.1 }}{% endif %}
           {% if rating %}{% include "library/_stars.html" %}{% endif %}
+          {# Con reseña, la línea dice «reseñó» y el estado va aquí. #}
+          {% if activity.status_label %}<span class="pill pill-status st-{{ activity.status }}">{{ activity.status_label }}</span>{% endif %}
         </p>
       {% endwith %}
       {% if activity.review %}

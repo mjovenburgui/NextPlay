@@ -13,10 +13,14 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos las dos ramas de Riot Games, locales y sin subir, que hizo otra sesión (las entradas segunda y tercera de abajo): `riot-por-playnite`, encima de `main`, trae Riot Games como tienda de Playnite, con dos migraciones, y `riot-cuenta-lol`, encima de ella, League of Legends con tu cuenta de Riot, con otra. `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, y `revision-pendientes`, la rama de debajo, con la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido», entraron el 07/12 con el PR #50, sin que las hubieras probado: me dijiste «sí, fusiónalo». Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin probar: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar de esas cinco, y en qué servidor, está en su entrada, «Las cinco ramas del 14 al 17/11, en main y pendientes de revisión». Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
+| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | Fusionada con `main` el 07/12: [PR #50](https://github.com/mjovenburgui/NextPlay/pull/50), con `revision-pendientes`. **Pendiente de revisión.** Sin migraciones. |
+| `riot-cuenta-lol` | League of Legends con tu cuenta de Riot (fase 1): la tarjeta Riot Games en Cuentas vinculadas, con tu Riot ID y tu servidor; tu rango, tus partidas y las horas exactas de cada una, en la biblioteca y en el Diario; cada noche, las nuevas y poco a poco las de antes; la página «Partidas de League of Legends» y su sección en el perfil. Hecha en otra sesión | **Local, sin subir**, encima de `riot-por-playnite`, en un commit (`eb36d29`), en el mismo worktree. Trae la migración `accounts.0038`. Sin probar con la API de Riot de verdad: hace falta tu clave en `RIOT_API_KEY`. |
+| `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), con `riot-cuenta-lol` encima, en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
+| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | Fusionada con `main` el 07/12: [PR #50](https://github.com/mjovenburgui/NextPlay/pull/50), con `fallos-de-la-revision`, que va encima. **Pendiente de revisión.** Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
 | `avisos-que-llegan` | NextPlay instalable y avisos que llegan: como notificación en el móvil o el ordenador y, los de los retos, por correo | Fusionada con `main` el 21/11: [PR #47](https://github.com/mjovenburgui/NextPlay/pull/47). **Pendiente de revisión**, sobre todo el push en tu Chrome. Trae la migración `accounts.0034`; las claves VAPID ya están en el `.env` de `main`. |
@@ -54,6 +58,247 @@ Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-
 - `challenges.0002`;
 - `social.0008` y `social.0009`;
 - `library.0014`.
+
+---
+
+## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (fusionado con main, pendiente de revisión)
+
+**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 14 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación, el de Tier lists, el que apunta el PR y el que lo da por fusionado. Fusionada con `main` el 07/12/2026, con `revision-pendientes`, en el PR #50 (https://github.com/mjovenburgui/NextPlay/pull/50), sin que la hubieras probado: me dijiste «sí, fusiónalo». Sin migraciones.
+
+**Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada «NextPlay entero, revisado como usuario», más abajo), y después «sí, arréglalas» a las repeticiones de Tier lists.
+
+**Qué cambia para ti:**
+1. **Cambiar la contraseña** tiene sus páginas, de tú, y se llega desde una sección nueva al final de Editar perfil, **Cuenta**, con tu usuario y tu correo. Al cambiarla sigues dentro y se cierran tus demás sesiones (otro navegador, el móvil): eso ya lo hacía Django, y ahora lo comprueba un test.
+2. **El registro y las contraseñas hablan de tú**, sin faltas: la ayuda del usuario y del correo, «Repite la contraseña», las reglas («Al menos 8 caracteres», «No puede ser solo números»…) y sus avisos. También el aviso de entrar con la contraseña mal y la página de elegir la nueva al recuperarla, que no estaban en la lista.
+3. **Escribir una reseña sin horas importadas** dice «se guarda tu estado en la biblioteca (…), para que quien la lea sepa en qué punto la escribiste».
+4. **Lista de deseos:** un juego sin precio dice por qué: «Aún no ha salido», «Sin fecha de salida», «Cancelado» o «Sin precio todavía». «No está en tus tiendas» sale solo si otra tienda lo vende.
+5. **Retos:** cada reto sale una sola vez, en la primera sección que le toca, y «Recién creados» no sale si se queda vacía con retos arriba.
+6. **Actividad:** las importaciones seguidas son una sola tarjeta: las tiendas de un archivo o de Playnite, o varias cuentas vinculadas una tras otra. Dice, por ejemplo, «importó 13 juegos de Epic Games, GOG y 3 más».
+7. **Actividad con reseña:** «reseñó Grand Theft Auto V», con las estrellas y el estado como etiqueta de su color.
+8. **Accesibilidad:** Inicio tiene un título `h1` oculto para los lectores de pantalla, y el emoji del estado tiene su etiqueta.
+9. **Tier lists:** cada tier list sale una sola vez, como los retos. Las tuyas, también aquellas en las que colaboras, solo salen arriba. Una de alguien a quien sigues no vuelve a salir en «Las que más gente ha hecho» ni en «Abiertas a la comunidad», y esta última no sale si se queda vacía con abiertas arriba. No estaba en la lista: lo arreglé después.
+
+**Qué he tocado:**
+- `accounts/passwords.py` (nuevo: las reglas de Django con los textos de NextPlay), `config/settings.py`, `accounts/forms.py` (`LoginForm`, `PasswordForm`, `NewPasswordForm` y los textos de `SignupForm`) y `accounts/urls.py` (entrar, cambiar la contraseña y elegir la nueva al recuperarla, con esos formularios en las mismas direcciones de Django);
+- las plantillas `registration/password_change_form.html` y `password_change_done.html` (nuevas) y Editar perfil (la sección Cuenta y el menú);
+- `library/wishlist.py` (`no_price_reason`), `challenges/views.py`, `social/activity.py` y `social/models.py` (`import_sources` y `status_label`), con sus plantillas;
+- `lists/views/tier_lists.py` y la plantilla de Tier lists;
+- `docs/pantallas.json` (la pantalla nueva «Cambiar contraseña»), `docs/generar_pdf.py`, las propuestas «Fallos pequeños…» y «Tu cuenta…», que pasan a «en curso», y los dos PDF.
+
+**Cómo lo he comprobado:**
+- Los tests, en los dos modos y ya con Tier lists: 698 sin claves y 698 con claves falsas, todos bien; 13 son nuevos. El de Tier lists falla con la vista de antes.
+- En la copia de revisión (puerto 8004):
+  - Editar perfil y Cambiar la contraseña, con `cliente_nuevo`;
+  - Deseos, Retos e Inicio, con `tester_steam`;
+  - el registro, sin sesión;
+  - Tier lists, sin sesión y con `cliente_nuevo`.
+- Los 8 deseos sin precio de `tester_steam` dicen:
+  - «Aún no ha salido» dos: Resident Evil Veronica e Ill;
+  - «Sin fecha de salida» tres: Atomic Heart II y dos DLC de Euro Truck Simulator 2;
+  - «Sin precio todavía» los otros tres.
+- En Tier lists, sin sesión, «Mis juegos, por niveles» sale solo en «Las que más gente ha hecho». Antes salía también en «Abiertas a la comunidad», que ya no sale.
+
+**Qué falta:**
+- **Que lo pruebes** con el guion de abajo. Ya está en `main`, con `revision-pendientes`, la rama de debajo: si algo falla, lo arreglo en una rama nueva.
+- Las cinco tarjetas de importación de `tester_steam` que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.
+- La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de «NextPlay entero, revisado como usuario», más abajo, salen ya arreglados.
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
+1. **La contraseña.** Entra con `tester`, abre Editar perfil y baja del todo: la sección **Cuenta** dice con qué usuario entras y a qué correo te escribe NextPlay, y el menú de la izquierda marca «Cuenta». Pulsa «Cambiar la contraseña»: es una página de NextPlay, de tú. Si escribes mal la actual, dice «Esa no es tu contraseña actual. Vuelve a escribirla.».
+2. **El registro.** Sin sesión (en una ventana privada), abre http://localhost:8004/cuenta/registro/: la ayuda del usuario y del correo, «Repite la contraseña» y las cuatro reglas, de tú. Con un espacio en el usuario dice «Solo puede llevar letras, números y los signos @ . + - _ (sin espacios).».
+3. **Entrar.** En http://localhost:8004/cuenta/login/, con la contraseña mal: «El usuario o la contraseña no son correctos. Ojo con las mayúsculas, que cuentan.».
+4. **La reseña.** Con `tester`, añade a tu biblioteca un juego que no tengas y pulsa «Escribir una reseña». Arriba pone «se guarda tu estado en la biblioteca (…), para que quien la lea sepa en qué punto la escribiste».
+5. **Deseos.** Con `tester_steam`, abre http://localhost:8004/biblioteca/lista-de-deseos/:
+   - Atomic Heart II dice «Sin fecha de salida»;
+   - Resident Evil Veronica, «Aún no ha salido»;
+   - Euro Truck Simulator 2: Iceland, «Sin precio todavía».
+6. **Retos.** Con `tester_steam`, en http://localhost:8004/retos/, «Tres de rol antes de Navidad» sale solo en «De la gente que sigues».
+7. **Tier lists.** Sin sesión (en la ventana privada), en http://localhost:8004/tier-lists/, «Mis juegos, por niveles» sale una sola vez, en «Las que más gente ha hecho». No hay sección «Abiertas a la comunidad»: no queda ninguna más que enseñar.
+8. **La actividad.**
+   - En http://localhost:8004/ sale «demo1 reseñó Grand Theft Auto V», con la etiqueta «Jugando».
+   - Para ver una importación en una sola tarjeta, entra con una cuenta nueva e importa el CSV de ejemplo de Importar desde un archivo, que trae varias tiendas. En la pestaña Actividad de su perfil sale «Importó N juegos de…» una sola vez.
+9. **Accesibilidad.** A la vista no cambia nada. Con un lector de pantalla, Inicio se anuncia con su título, y en Editar perfil el campo del emoji se llama «Emoji del estado».
+10. Si el servidor no responde, levántalo con el comando de la entrada «Revisión de lo pendiente y arreglo de «Me ha servido»», más abajo.
+
+---
+
+## 07/12/2026 · League of Legends con tu cuenta de Riot, fase 1 (rama local, sin subir, hecha en otra sesión)
+
+**Rama:** `riot-cuenta-lol`, encima de `riot-por-playnite` (la entrada de abajo), en un commit (`eb36d29`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada. La hizo la misma sesión, «Riot Games por Playnite (sin claves)». Trae la migración `accounts.0038`, con la cuenta de Riot y sus partidas.
+
+**Por qué:** son los pasos 3 y 4 de la propuesta «Importar Riot Games: League of Legends, TFT y Valorant», solo con League of Legends, y una primera parte del «estilo op.gg» que le preguntaste a esa sesión.
+
+**Qué cambia para ti:**
+- **Tarjeta Riot Games** en Editar perfil › Cuentas vinculadas, y también en «Vincular cuentas» y en Configurar NextPlay, en el paso de PC. Escribes tu Riot ID («Nombre#EUW») y tu servidor, y trae tu nivel, tu icono, tu rango en solo/dúo y flexible, y tus partidas: campeón, modo, posición, resultado, K/D/A, súbditos, oro, visión y objetos.
+- **Horas exactas** de League of Legends en tu biblioteca, lo que duran tus partidas, y cada día con partidas en tu Diario. Con la cuenta vinculada, lo que mande Playnite de League of Legends se salta, para no contarlo dos veces.
+- **Al vincular** llegan las 20 últimas partidas, y **cada noche**, las nuevas y, poco a poco, las de antes, hasta tener todo el historial que guarda Riot.
+- **Página «Partidas de League of Legends»** (`/u/<usuario>/lol/`): las 30 últimas, con filtro por modo, tus cifras, tu rango, tus campeones y tus posiciones.
+- **Sección «League of Legends» en tu perfil:** rango, racha de las últimas partidas y los tres campeones más jugados.
+- El aviso legal que pide Riot, en la tarjeta y en la página. Sin clave, la tarjeta dice que llegará pronto.
+
+**Cómo está comprobado:**
+- Esa sesión escribió 9 tests nuevos con la API de Riot simulada y pasó la suite entera en los dos modos: 696 tests, todos bien.
+- Vio la página, la sección del perfil y la tarjeta en capturas, con datos simulados.
+- **Sin probar con la API de Riot de verdad:** hace falta tu clave.
+
+**Qué falta (depende de ti):**
+- **La clave:** pídela en developer.riotgames.com con tu cuenta de Riot (la de desarrollo caduca cada 24 horas) y ponla en `.env` como `RIOT_API_KEY=…`. Cuando la tengas, díselo a la sesión de Riot, que levanta un servidor con la rama para que la pruebes con tu cuenta.
+- **Fusionarla**, con `riot-por-playnite` debajo, y hacer `migrate` en tu base de datos de verdad, con una copia de seguridad antes. Al juntarla con `main`, que ya tiene el PR #50, chocan dos textos que describen pantallas (el de `accounts/urls.py` y el de Editar perfil en `docs/pantallas.json`), porque cada rama añade lo suyo, y el PDF de funciones, que se regenera.
+- **Límites:**
+  - no se comprueba que la cuenta sea tuya: el Riot ID es público, como el usuario de GOG;
+  - las horas son las de las partidas que guarda Riot, unos dos años, así que si ya tenías League of Legends por Playnite pueden bajar;
+  - TFT no está, y Valorant no se puede: Riot solo da sus partidas a aplicaciones que aprueba;
+  - para abrir la web a más gente hará falta una clave de producción.
+
+**Cómo comprobarlo tú (guion):** cuando tengas la clave, en el servidor que levante la sesión de Riot.
+1. En Editar perfil › Cuentas vinculadas › Riot Games, escribe tu Riot ID y tu servidor y vincula la cuenta. Te lleva a «Partidas de League of Legends», con tus 20 últimas.
+2. En esa página, prueba el filtro (Clasificatorias, Normales, ARAM…) y mira tu rango, tus campeones y tus posiciones.
+3. En tu perfil, la sección «League of Legends»: rango, racha y tus tres campeones más jugados.
+4. En tu biblioteca, League of Legends con las horas de tus partidas, y en tu Diario, los días que jugaste.
+
+---
+
+## 07/12/2026 · Riot Games, tienda propia en lo que llega de Playnite (rama local, sin subir, hecha en otra sesión)
+
+**Rama:** `riot-por-playnite`, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada, y lleva encima `riot-cuenta-lol` (la entrada de arriba). La hizo la sesión «Riot Games por Playnite (sin claves)», que empezaste desde la de la revisión.
+
+**Por qué:** es el paso 1 de la propuesta «Importar Riot Games: League of Legends, TFT y Valorant», el que no necesita claves.
+
+**Qué cambia para ti:**
+- Los juegos de Riot que llegan de Playnite (con el archivo o con NextPlay Sync) ya no caen en «Otras tiendas». Entran como **Riot Games**, con sus horas, sus sesiones en el Diario, un logo propio (una «R» blanca sobre rojo) y su píldora.
+- La vista previa de Importar desde un archivo los cuenta aparte: «Riot Games · N».
+- La tarjeta de Playnite explica que hace falta el complemento RiotGamesLibrary y abrir los juegos desde Playnite, que solo cuenta el tiempo de lo que lanza él.
+
+**Cómo está comprobado:**
+- Esa sesión pasó la suite entera en los dos modos (687 tests) y vio el logo y la píldora en una captura.
+- Yo he leído el cambio y he pasado en su rama los tests de Importar desde un archivo, de Playnite y del proyecto: 20, bien.
+- **Sin probar** en un servidor ni dentro de Playnite. Se supone que el complemento pone «Riot Games» como fuente; vale cualquiera que diga «riot».
+
+**Qué falta:**
+- **Probarla y fusionarla.** Sus dos migraciones solo cambian opciones (`accounts.0037` y `library.0019`), pero al fusionar hay que hacer `migrate` en tu base de datos de verdad, con una copia de seguridad antes.
+- **Ojo:** si sincronizas un juego de Riot con Playnite antes de fusionarla, entra en «Otras tiendas». Al volver a sincronizar con la rama, sale también en Riot Games, con las horas dos veces, porque las importaciones no borran lo que deja de llegar. Hoy tu base de datos no tiene nada en «Otras tiendas» ni ninguna cuenta de Playnite.
+- Al juntarla con `main`, que ya tiene `fallos-de-la-revision`, solo choca el PDF de funciones, que se regenera.
+
+**Cómo comprobarlo tú (guion):** hace falta un servidor con esta rama, y ahora no la sirve ninguno. Dímelo y la junto con la copia de revisión (8004), con su `migrate` en la copia.
+1. En Importar desde un archivo, sube un CSV con una fila de League of Legends con «Riot Games» en la tienda y tiempo jugado. La vista previa dice «Riot Games · 1».
+2. Importa y abre tu perfil: League of Legends lleva la «R» roja, y en Juegos importados, la píldora de Riot Games.
+3. Con Playnite: instala el complemento RiotGamesLibrary, abre League of Legends desde Playnite y sincroniza con NextPlay Sync. Llega como Riot Games, con sus horas.
+
+---
+
+## 07/12/2026 · NextPlay entero, revisado como usuario (fusionado con main)
+
+**Rama:** `revision-pendientes`, en su segundo commit. Fusionada con `main` el 07/12/2026 en el PR #50, con `fallos-de-la-revision`.
+
+**Por qué:** me pediste «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo».
+
+**Cómo lo he revisado**, en la copia de revisión (puerto 8004):
+- **Un rastreo que pincha los enlaces como lo haría alguien**, con cuatro cuentas (sin sesión, `tester_steam`, `cliente_nuevo` y `demo1`): 320 páginas, todas bien, sin ningún enlace roto ni ningún error. Lo más lento en local es «Qué jugar después» de `tester_steam` (0,8 s), y lo más pesado, su perfil (371 KB).
+- **A mano, en el navegador, en el ordenador y en el móvil:** llegar sin cuenta, registrarse y entrar, buscar un juego y añadirlo, valorarlo y escribir la reseña, el perfil y la biblioteca de alguien con 394 juegos, Editar perfil, crear una lista, Retos, Avisos, Deseos, el repaso de la biblioteca y Qué jugar después.
+- **La accesibilidad básica de doce pantallas:** imágenes sin texto alternativo y botones o campos sin nombre.
+
+**Lo que va bien:**
+- Crear una lista: busca mientras escribes, añade con un clic y deja ordenar y comentar cada juego.
+- Sin sesión, la ficha manda a entrar y te devuelve a ella; quien visita un perfil no ve los botones del dueño.
+- Las carátulas se cargan al llegar a ellas, y la accesibilidad está casi entera.
+
+**Fallos (ocho, pequeños):**
+- Cambiar la contraseña sale con la página del admin de Django, de usted, y nada enlaza a ella.
+- La reseña sin horas importadas dice «se guardan tu estado… así quien la lea sabe con cuánto la escribiste».
+- En Deseos, «No está en tus tiendas» en juegos de Steam que aún no han salido (Atomic Heart II, DLC de Euro Truck Simulator 2).
+- En Retos, el mismo reto en «De la gente que sigues» y en «Los más populares».
+- Una importación de un archivo sale en la actividad como cinco tarjetas, una por tienda.
+- Con reseña, la actividad dice «empezó a jugar a Grand Theft Auto V ★★★★★» y debajo va una reseña de 50 horas.
+- El registro usa los textos de Django: de usted y con una falta («150 carácteres»).
+- Inicio no tiene título `h1`, y el emoji del estado de Editar perfil no tiene etiqueta.
+
+**Pegas y lo que más pereza da:**
+- **Añadir juegos:** hay que buscar, abrir la ficha y bajar. El buscador no sugiere nada, las carátulas no tienen botón, y a quien juega en Switch se le dice «Apúntalos a mano en el catálogo», de uno en uno. «hades» también trae «Heroes VI - Shades of Darkness».
+- **Lo que no se importa no se puede apuntar:** ni la plataforma, ni las horas, ni las fechas, ni una partida, salvo dentro de una reseña.
+- **La ficha:** en el móvil, «Añadir a tu biblioteca» queda debajo de la primera pantalla, y «Escribir una reseña» está casi al final de la página.
+- **Tu cuenta:** no se puede cambiar el correo, la contraseña solo en esa página del admin, y para entrar hace falta el nombre de usuario, no vale el correo.
+- **El perfil con muchos juegos:** 22.844 px de alto, la biblioteca empieza a 3.276 px, «Mi biblioteca» lleva arriba del todo y no hay buscador ni filtro por plataforma.
+- **El repaso:** de uno en uno (a `tester_steam` le quedan 269) y sin pedir la nota.
+- **Las listas** no tienen página para descubrirlas, al contrario que las tier lists y los retos.
+
+**Dónde queda apuntado:** en `docs/propuestas.json` y su PDF, 7 propuestas nuevas:
+- «Fallos pequeños de la revisión como usuario (07/12/2026)», alta, con los ocho fallos;
+- «Añadir juegos sin entrar en cada ficha», alta;
+- «Apuntar a mano la plataforma, las horas, las fechas y cada partida», alta;
+- «La ficha: lo que vas a hacer, arriba», alta;
+- «Tu cuenta: cambiar la contraseña y el correo, y entrar con el correo», alta;
+- «Repaso de la biblioteca más rápido: la nota al terminar y de varios en varios», media;
+- «Una página de Listas para descubrirlas», media.
+
+Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (el buscador, el filtro por plataforma y «Mi biblioteca») y en «Borrar la cuenta, descargar mis datos y privacidad (RGPD)».
+
+**Qué falta (depende de ti):** decidir por dónde sigo. Los ocho fallos ya están arreglados y en `main` (la entrada «Los ocho fallos pequeños de la revisión, arreglados»). Lo siguiente que recomiendo: «Añadir juegos sin entrar en cada ficha» y «La ficha: lo que vas a hacer, arriba», que son lo que más se nota al usarla.
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
+1. **La contraseña.** Entra con `tester` y abre http://localhost:8004/cuenta/password_change/: es la página del admin de Django. En Editar perfil no hay enlace a ella ni campo de correo.
+2. **La actividad.** Sin sesión, en http://localhost:8004/, mira «Lo último de la comunidad»: cinco «Tester Steam importó 1 juego de…» seguidos, y «Tester NextPlay empezó a jugar a Grand Theft Auto V» con una reseña de 50 horas debajo.
+3. **El registro.** Sin sesión, http://localhost:8004/cuenta/registro/: «150 carácteres» y «Su contraseña no puede…».
+4. **Añadir un juego.** Con `tester`, escribe «hades» arriba: no sale nada hasta pulsar Enter, y entre los resultados está «Heroes VI - Shades of Darkness». Para añadir uno hay que abrir su ficha.
+5. **La ficha en el móvil.** Abre http://localhost:8004/juegos/hollow-knight/ en el móvil, o con la ventana estrecha: para ver «Añadir a tu biblioteca» hay que bajar.
+6. **La reseña.** Con `tester`, añade a tu biblioteca un juego que no tengas y pulsa «Escribir una reseña», casi al final de su ficha: arriba pone «se guardan tu estado…».
+7. **Deseos y Retos.** Con `tester_steam`: en http://localhost:8004/biblioteca/lista-de-deseos/, Atomic Heart II dice «No está en tus tiendas»; en http://localhost:8004/retos/, «Tres de rol antes de Navidad» sale dos veces.
+8. **El perfil.** Con `tester_steam`, pulsa «Mi biblioteca» en Inicio: llegas arriba del perfil, y la biblioteca empieza unas cuatro pantallas más abajo, sin buscador.
+9. Si el servidor no responde, levántalo con el comando de la entrada de abajo.
+
+---
+
+## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (fusionado con main, pendiente de revisión)
+
+**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Fusionada con `main` el 07/12/2026 en el PR #50, con `fallos-de-la-revision`.
+
+**Por qué:** me pediste «revísame las tareas pendientes». Las diez ramas de los PR #40 a #49 estaban en `main` sin que las hubieras probado, así que el 21/11 las probé yo en una copia, siguiendo sus guiones. Salió un fallo; con tu «Sí, arréglalo», lo he arreglado hoy.
+
+**Qué revisé (el 21/11, en una copia de tu base de datos):**
+- **Los tests:** 685 sin claves y 685 con claves falsas, todos bien.
+- **Todas las pantallas:** 1.719 páginas con cinco cuentas (sin sesión, `tester_steam`, `tester`, `cliente_nuevo` y `demo1`), sin ningún error 500. Los 404 que salen son los esperables: una lista privada, los retos de otros, los logros de un juego que no tiene.
+- **En el navegador, el guion de cada rama:**
+  - **Comunidad de Clair Obscur:** la barra, las pestañas, lo fijado, lo plegado por horas y por logro, responder a una respuesta, «¿Cómo se consigue?», el aviso de respuesta y «Me ha servido».
+  - **Publicaciones:** la imagen tapada como spoiler, «Con imágenes», Guardar y Guardados, la pestaña del perfil y publicar con dos imágenes.
+  - **Configurar NextPlay** con `cliente_nuevo`: los cuatro pasos, la foto reducida de 1600 × 1200 a 800 × 600, los favoritos, «¡Listo!» con la gente que juega a lo mismo y que el aviso de Inicio se va. Una cuenta nueva creada por el formulario de registro también llega a Configurar NextPlay.
+  - **«Vincular cuentas»** con `tester_steam`: no pregunta nada y salen Steam y PlayStation con su ✓.
+  - **Cabecera automática:** pasa sola de Brawlhalla a The Witcher 3, y el color sale de ella.
+  - **Formularios que avisan:** «Guardando…», «Guardar borrador» (que no publica) y volver atrás.
+  - **Importar el CSV de ejemplo:** 4 juegos añadidos y 8 con horas actualizadas, como dice su guion.
+  - **NextPlay Sync** con el programa de prueba: la biblioteca, la partida de hoy en el Diario y el código falso.
+  - **GOG y Epic:** GOG con un usuario que no existe, contra GOG de verdad, y Epic con un código mal pegado.
+  - **Avisos al móvil:** el manifiesto, el service worker y «Sin conexión».
+  - **A 375 px de ancho:** nada se sale por los lados.
+
+**Lo que encontré:**
+- **Un fallo:** al pulsar «Me ha servido» en una pregunta, su cabecera seguía en «Sin resolver» hasta recargar. Arreglado hoy (abajo).
+- **El guion de Publicaciones estaba desfasado:** desde la Comunidad de cada juego, la sección de la ficha se llama «Comunidad» y el filtro «Con imágenes» está en su pestaña. Corregidos sus pasos 1 a 3.
+- **Dos «Overwatch»** en la biblioteca de `tester_steam` tras el CSV de ejemplo. No es un fallo: son el de 2016 (de PlayStation) y el de 2023, que IGDB llama ahora solo «Overwatch».
+
+**Qué cambia para ti:** en una pregunta, al pulsar «Me ha servido», «Ya no me sirve» o al borrar la respuesta que servía, la etiqueta de arriba («Resuelta» o «Sin resolver») cambia a la vez que las respuestas, sin recargar.
+
+**Qué he tocado:**
+- `templates/social/_question_state.html`, nueva: la etiqueta. La usa la página de la pregunta, y `_replies.html` la manda aparte (`hx-swap-oob`) con las respuestas, como ya hacía con su contador.
+- `social/community.py`, solo los docstrings, y `social/tests.py`: el test de «Me ha servido» comprueba la etiqueta al elegir, al quitar y al borrar.
+- `docs/propuestas.json` y su PDF: lo revisado, en las nueve propuestas pendientes de revisión y en «Comunidad de cada juego». Todas siguen pendientes de revisión hasta que las pruebes tú. Y una propuesta nueva, «Importar Riot Games: League of Legends, TFT y Valorant».
+- El PDF de funciones y esta bitácora: la entrada de Publicaciones y esta.
+
+**Cómo lo he comprobado:**
+- Los tests, sin claves y con claves falsas: 685 en cada modo, todos bien.
+- En el navegador, en la copia de revisión de esta sesión (puerto 8004), con `tester`: «Ya no me sirve» pone «Sin resolver» y «Me ha servido», «Resuelta», sin recargar la página.
+
+**Qué falta (depende de ti):**
+- **Probar lo que solo puedes probar tú:** los avisos push en tu Chrome, Epic con tu cuenta, la extensión dentro de Playnite y GOG con tu perfil. Sus guiones están en sus entradas.
+- **Decirme qué propuestas pasan a «hecha».**
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión de esta sesión, http://localhost:8004/, que ya tiene el arreglo, con `tester`.
+1. Abre http://localhost:8004/juegos/clair-obscur-expedition-33/comunidad/20/, la pregunta «Prueba de revisión: ¿qué equipo lleváis al final?». Arriba, junto a «Pregunta», pone «Resuelta».
+2. En la respuesta de Tester Steam, pulsa «Ya no me sirve». Sin recargar, arriba pasa a «Sin resolver».
+3. Pulsa «Me ha servido»: vuelve a «Resuelta», y la respuesta, a «Le ha servido a Tester NextPlay».
+4. Si el servidor no responde, levántalo:
+
+   ```bash
+   C:/Users/joven/Desktop/NextPlay/.venv/Scripts/python.exe C:/Users/joven/Desktop/NextPlay/.claude/worktrees/revision-tareas-pendientes-418f01/manage.py runserver 8004
+   ```
 
 ---
 
@@ -644,9 +889,9 @@ Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-
 **Qué falta (depende de ti):** revisarlo. Cuando se fusione con `main`, tu base de datos necesitará la migración `social.0011`. La aplicaré yo, con una copia de seguridad antes.
 
 **Cómo comprobarlo tú (guion):** en el servidor de revisión, http://localhost:8001/, con `tester_steam`. Su base de datos es una copia de la tuya, con unas publicaciones de ejemplo de `demo1` y `demo2` sobre Grand Theft Auto V. Ya está en `main`, pero esas publicaciones de ejemplo solo están en la copia: sigue el guion en el 8001.
-1. **La ficha.** Abre http://localhost:8001/juegos/grand-theft-auto-v/ y baja hasta «Publicaciones». Salen las 5 últimas y «Cargar más». La de `demo1` («Por fin he llegado al jefe final…») tiene dos capturas: la segunda está borrosa, con «Spoiler». Púlsala y se ve.
-2. **Los filtros.** Pulsa «Con imágenes»: solo quedan las que llevan capturas.
-3. **Guardar.** En las dos primeras, la de `demo1` y la de `demo2`, el marcador ya está encendido, porque `tester_steam` las tiene guardadas. Guarda otra, por ejemplo la del consejo («Un consejo: no vendáis el equipo…»).
+1. **La ficha.** Abre http://localhost:8001/juegos/grand-theft-auto-v/ y baja hasta «Comunidad», con su número. Desde la Comunidad de cada juego (PR #48), esta sección ya no se llama «Publicaciones»: salen las 3 últimas y «Ver toda la comunidad». La de `demo1` («Por fin he llegado al jefe final…») tiene dos capturas: la segunda está borrosa, con «Spoiler». Púlsala y se ve.
+2. **El filtro.** Pulsa «Ver toda la comunidad»: es la pestaña Comunidad del juego, con «Todo», «Hilos», «Preguntas» y «Con imágenes», cada una con su número. Pulsa «Con imágenes»: solo quedan las que llevan capturas.
+3. **Guardar.** En las de `demo1` y `demo2` de la ficha, el marcador ya está encendido («Guardada»), porque `tester_steam` las tiene guardadas. En «Todo», guarda una que no lo esté, por ejemplo «Primera hora y ya me tiene enganchado» o la del consejo («Un consejo: no vendáis el equipo…»).
 4. **Guardados.** En Inicio, en el menú de la izquierda, pulsa «Guardados». La que acabas de guardar sale la primera.
 5. **El perfil.** En http://localhost:8001/u/demo1/?vista=publicaciones está la pestaña «Publicaciones», con su número.
 6. **Publicar con un spoiler.** En la caja de publicar de Inicio:

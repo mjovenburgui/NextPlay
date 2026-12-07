@@ -1438,6 +1438,30 @@ class OpenTierListTests(TestCase):
         self.assertEqual(response.context["recent"], [])
         self.assertEqual([game_list.user for game_list in response.context["followed"]], [self.eva])
         self.assertContains(response, "Versión de la de ana")
+        # Ninguna abierta de otra persona: «Abiertas a la comunidad» sale para explicar cómo abrir una.
+        self.assertContains(response, "Aún no hay ninguna de otra persona")
+
+    def test_each_tier_list_shows_once(self):
+        def titles(response, *sections):
+            return [[game_list.title for game_list in response.context[section]] for section in sections]
+
+        # Sin sesión, la que tiene versiones sale en «Las que más gente ha hecho» y no se repite en las abiertas.
+        self.version(self.eva, hades=0)
+        platforms = GameList.objects.create(user=self.luis, title="Plataformas", mode=GameList.Mode.TIERS, is_open=True)
+        response = self.client.get(reverse("lists:tier_lists"))
+        self.assertEqual(titles(response, "popular", "recent"), [["Indies"], ["Plataformas"]])
+        self.assertContains(response, "<h2>Abiertas a la comunidad</h2>")
+        # Con sesión, la de alguien a quien sigues sale solo en su sección, y aquella en la que colaboras, solo arriba.
+        Follow.objects.create(follower=self.leo, followed=self.ana)
+        Follow.objects.create(follower=self.leo, followed=self.luis)
+        ListCollaborator.objects.create(game_list=platforms, user=self.leo, accepted_at=timezone.now())
+        self.client.force_login(self.leo)
+        response = self.client.get(reverse("lists:tier_lists"))
+        self.assertEqual(
+            titles(response, "mine", "followed", "popular", "recent"), [["Plataformas"], ["Indies"], [], []],
+        )
+        # Las abiertas que hay ya salen arriba: «Abiertas a la comunidad» no sale, vacía.
+        self.assertNotContains(response, "<h2>Abiertas a la comunidad</h2>")
 
     def test_the_feed_says_whose_version_it_is(self):
         Follow.objects.create(follower=self.ana, followed=self.luis)

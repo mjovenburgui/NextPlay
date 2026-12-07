@@ -404,9 +404,10 @@ def achievement_question(request, slug, achievement_id):
 
 
 def _replies_response(request, post, form):
-    """Las respuestas de post ya cambiadas, para HTMX: social/_replies.html entero, con el contador de la página.
+    """Las respuestas de post ya cambiadas, para HTMX: social/_replies.html entero, con lo que cambia de la cabecera de la
+    página (el contador y, en las preguntas, si está resuelta) aparte, con hx-swap-oob.
 
-    Pantallas: Hilo o pregunta (respuestas, al responder, borrar o elegir la que ha servido).
+    Pantallas: Hilo o pregunta (respuestas y cabecera, al responder, borrar o elegir la que ha servido).
     """
     who = reader(request.user, post.game)
     return render(request, "social/_replies.html", {
@@ -480,10 +481,11 @@ def choose_answer(request, comment_id):
     hizo la pregunta (si no, 403). Sale la primera de las respuestas y la pregunta queda resuelta en la comunidad; su
     autor recibe un aviso la primera vez.
 
-    Con HTMX devuelve las respuestas reordenadas; sin HTMX vuelve a la respuesta.
+    Con HTMX devuelve las respuestas reordenadas y, en la cabecera, la pregunta ya «Resuelta» (o «Sin resolver» al
+    quitarla); sin HTMX vuelve a la respuesta.
 
-    Pantallas: Hilo o pregunta («Me ha servido»), Comunidad del juego (preguntas resueltas), Avisos (aviso a quien
-    respondió).
+    Pantallas: Hilo o pregunta («Me ha servido» y si está resuelta), Comunidad del juego (preguntas resueltas), Avisos
+    (aviso a quien respondió).
     """
     reply = get_object_or_404(PostComment.objects.select_related("user__profile"), pk=comment_id)
     post = _readable_post(request, reply.post_id)
@@ -509,9 +511,10 @@ def reply_delete(request, comment_id):
     """Borra una respuesta de un hilo o de una pregunta: solo quien la escribió o el autor del hilo (si no, 403). Si era
     la que le servía a quien preguntó, la pregunta vuelve a estar sin resolver, y las que la citaban se quedan sin cita.
 
-    Con HTMX devuelve las respuestas sin ella; sin HTMX vuelve a las respuestas.
+    Con HTMX devuelve las respuestas sin ella (y, si era la que servía, la cabecera con la pregunta otra vez sin
+    resolver); sin HTMX vuelve a las respuestas.
 
-    Pantallas: Hilo o pregunta (botón «Borrar» de una respuesta).
+    Pantallas: Hilo o pregunta (botón «Borrar» de una respuesta y si está resuelta).
     """
     reply = get_object_or_404(PostComment.objects.select_related("post"), pk=comment_id)
     if not reply.can_delete(request.user):

@@ -61,12 +61,13 @@ CODE_BG = colors.HexColor("#f3f0ff")
 SCREEN_BG = colors.HexColor("#ecfdf5")
 SCREEN_INK = colors.HexColor("#047857")
 WARN = colors.HexColor("#b45309")
-# Las vistas de Django para entrar y recuperar la contraseña (django.contrib.auth.urls): nombre → (dirección, plantilla).
+# Las vistas de Django para entrar y para cambiar o recuperar la contraseña (django.contrib.auth.urls): nombre →
+# (dirección, plantilla).
 AUTH_URLS = {
     "login": ("login/", "registration/login.html"),
     "logout": ("logout/", ""),
-    "password_change": ("password_change/", ""),
-    "password_change_done": ("password_change/done/", ""),
+    "password_change": ("password_change/", "registration/password_change_form.html"),
+    "password_change_done": ("password_change/done/", "registration/password_change_done.html"),
     "password_reset": ("password_reset/", "registration/password_reset_form.html"),
     "password_reset_done": ("password_reset/done/", "registration/password_reset_done.html"),
     "password_reset_confirm": ("reset/<uidb64>/<token>/", "registration/password_reset_confirm.html"),
@@ -241,8 +242,8 @@ def locate(view):
 def url_index():
     """{nombre de la URL: (dirección, vista)} de todas las URL del proyecto, siguiendo los include() desde config.urls.
 
-    La vista es el nombre completo de su función (accounts.views.profile); las de Django para entrar y recuperar
-    la contraseña llevan «django» delante.
+    La vista es el nombre completo de su función (accounts.views.profile); las de Django para entrar y para cambiar
+    o recuperar la contraseña llevan «django» delante.
     """
     index = {}
 

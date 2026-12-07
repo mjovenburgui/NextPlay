@@ -42,15 +42,18 @@
       </section>
     {% endif %}
 
-    <section class="card-box">
-      <header class="box-head"><h2>Recién creados</h2></header>
-      {% if recent %}
-        <div class="challenges-grid">{% for challenge in recent %}{% include "challenges/_card.html" %}{% endfor %}</div>
-      {% elif user.is_authenticated %}
-        <p class="muted small box-empty">No hay más retos abiertos en los que no estés. ¡Crea uno nuevo!</p>
-      {% else %}
-        <p class="muted small box-empty">Aún no hay retos abiertos. ¡Crea el primero!</p>
-      {% endif %}
-    </section>
+    {# Los que ya salen arriba no se repiten aquí: si se queda vacía y arriba hay retos, no sale. #}
+    {% if recent or not popular and not followed %}
+      <section class="card-box">
+        <header class="box-head"><h2>Recién creados</h2></header>
+        {% if recent %}
+          <div class="challenges-grid">{% for challenge in recent %}{% include "challenges/_card.html" %}{% endfor %}</div>
+        {% elif user.is_authenticated %}
+          <p class="muted small box-empty">No hay más retos abiertos en los que no estés. ¡Crea uno nuevo!</p>
+        {% else %}
+          <p class="muted small box-empty">Aún no hay retos abiertos. ¡Crea el primero!</p>
+        {% endif %}
+      </section>
+    {% endif %}
   </div>
 {% endblock %}
