@@ -13,13 +13,13 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido»: al subir la primera va también la segunda. `riot-por-playnite` va encima de `main`, la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos tres ramas (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido». Las dos están subidas en el PR #50, sin fusionar. `riot-por-playnite`, local y sin subir, va encima de `main`: la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
-| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | **Local, sin subir**, encima de `revision-pendientes` (`8df4fd9`), en 12 commits. Sin migraciones. |
+| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | **Subida en el PR #50**, sin fusionar. Encima de `revision-pendientes` (`8df4fd9`), en 13 commits. Sin migraciones. |
 | `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
-| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Local, sin subir**, encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
+| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Subida en el PR #50**, con `fallos-de-la-revision`, que va encima; sin fusionar. Encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
 | `avisos-que-llegan` | NextPlay instalable y avisos que llegan: como notificación en el móvil o el ordenador y, los de los retos, por correo | Fusionada con `main` el 21/11: [PR #47](https://github.com/mjovenburgui/NextPlay/pull/47). **Pendiente de revisión**, sobre todo el push en tu Chrome. Trae la migración `accounts.0034`; las claves VAPID ya están en el `.env` de `main`. |
@@ -60,9 +60,9 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
 
 ---
 
-## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (rama local, sin subir)
+## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (en el PR #50, sin fusionar)
 
-**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 12 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación y el de Tier lists. Local: no está subida ni fusionada. Sin migraciones.
+**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 13 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación, el de Tier lists y el que apunta el PR. Subida el 07/12/2026, con `revision-pendientes`, en el PR #50 (https://github.com/mjovenburgui/NextPlay/pull/50), sin fusionar. Sin migraciones.
 
 **Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada «NextPlay entero, revisado como usuario», más abajo), y después «sí, arréglalas» a las repeticiones de Tier lists.
 
@@ -98,7 +98,7 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
 - En Tier lists, sin sesión, «Mis juegos, por niveles» sale solo en «Las que más gente ha hecho». Antes salía también en «Abiertas a la comunidad», que ya no sale.
 
 **Qué falta:**
-- **Que lo pruebes** con el guion de abajo y me digas si lo subo y lo fusiono. Al subir esta rama va también `revision-pendientes`, que está debajo.
+- **Que lo pruebes** con el guion de abajo y me digas si fusiono el PR #50. Lleva también `revision-pendientes`, la rama de debajo.
 - Las cinco tarjetas de importación de `tester_steam` que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.
 - La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de «NextPlay entero, revisado como usuario», más abajo, salen ya arreglados.
 
@@ -149,9 +149,9 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
 
 ---
 
-## 07/12/2026 · NextPlay entero, revisado como usuario (rama local, sin subir)
+## 07/12/2026 · NextPlay entero, revisado como usuario (en el PR #50, sin fusionar)
 
-**Rama:** `revision-pendientes`, en su segundo commit. Local: no está subida ni fusionada.
+**Rama:** `revision-pendientes`, en su segundo commit. Subida en el PR #50, con `fallos-de-la-revision`, sin fusionar.
 
 **Por qué:** me pediste «revisa el proyecto entero como usuario, sácale fallos, pegas, cosas que dan más pereza, mejoras de uso y de todo».
 
@@ -210,9 +210,9 @@ Además, notas nuevas en «Biblioteca del perfil por tandas en vez de entera» (
 
 ---
 
-## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (rama local, sin subir)
+## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (en el PR #50, sin fusionar)
 
-**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Commit local: no está subida ni fusionada.
+**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Subida en el PR #50, con `fallos-de-la-revision`, sin fusionar.
 
 **Por qué:** me pediste «revísame las tareas pendientes». Las diez ramas de los PR #40 a #49 estaban en `main` sin que las hubieras probado, así que el 21/11 las probé yo en una copia, siguiendo sus guiones. Salió un fallo; con tu «Sí, arréglalo», lo he arreglado hoy.
 
