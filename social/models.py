@@ -564,13 +564,26 @@ class Activity(models.Model):
     def verb(self):
         """Qué hizo con el juego, en minúscula: (lo que va antes del nombre del juego, lo que va después).
 
-        Con un estado, lo de STATUS_VERBS; si no, «reseñó» si publicó una reseña que se puede leer, o «valoró».
+        «reseñó» si publicó una reseña que se puede leer, que es lo que va debajo (su estado sale aparte, como
+        etiqueta: status_label); si no, con un estado, lo de STATUS_VERBS, o «valoró». Antes, con estado y reseña,
+        decía «empezó a jugar a Grand Theft Auto V» encima de una reseña de 50 horas.
 
         Pantallas: Inicio (feed: qué hizo con el juego), Perfil (pestaña Actividad).
         """
+        if self.review:
+            return ("reseñó", "")
         if self.status in self.STATUS_VERBS:
             return self.STATUS_VERBS[self.status]
-        return ("reseñó", "") if self.review else ("valoró", "")
+        return ("valoró", "")
+
+    @property
+    def status_label(self):
+        """El estado como etiqueta («Completado», «Jugando»…) cuando la línea dice «reseñó», para que no se pierda;
+        vacío si no hay reseña o no hay estado.
+
+        Pantallas: Inicio (feed: qué hizo con el juego), Perfil (pestaña Actividad).
+        """
+        return self.get_status_display() if self.status and self.review else ""
 
     @property
     def shown_rating(self):

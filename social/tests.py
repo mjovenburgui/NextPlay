@@ -337,6 +337,8 @@ class ActivityTests(TestCase):
         review = Review.objects.get()
         item = Activity.objects.get()
         self.assertEqual((item.status, item.rating, item.review), ("completed", 9, review))
+        # Con reseña dice «reseñó», y el estado va de etiqueta.
+        self.assertEqual((item.summary, item.status_label), ("reseñó Hades", "Completado"))
         self.client.post(reverse("library:review_edit", args=[review.pk]), {"text": "Genial de verdad.", "publicar": ""})
         self.assertEqual(Activity.objects.count(), 1)
 
@@ -444,7 +446,9 @@ class ActivityTabTests(TestCase):
         review = Review.objects.create(user=self.ana, game=self.hades, rating=9, text="Una **joya**.", published_at=timezone.now())
         Activity.objects.create(user=self.ana, kind="game", game=self.hades, status="completed", rating=9, review=review)
         response = self.client.get(self.url())
-        self.assertContains(response, "Terminó")
+        self.assertContains(response, "Reseñó")
+        self.assertNotContains(response, "Terminó")
+        self.assertContains(response, '<span class="pill pill-status st-completed">Completado</span>')
         self.assertContains(response, f'class="activity-game" href="{self.hades.get_absolute_url()}"')
         self.assertContains(response, "Una joya.")
         self.assertContains(response, review.get_absolute_url())
