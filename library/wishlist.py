@@ -7,7 +7,7 @@ del usuario no avisan (ya lo tiene).
 
 También está aquí el resumen que se enseña después de traer la lista de deseos de Steam (con los precios de los juegos
 nuevos ya pedidos, ver games.prices.fetch_missing): cuántos están hoy en su mínimo histórico y cuántos son más baratos
-fuera de Steam.
+fuera de Steam; y por qué un deseo no tiene precio que enseñar (no_price_reason).
 """
 
 import logging
@@ -20,7 +20,7 @@ from django.urls import reverse
 
 from accounts import notices
 from accounts.models import Notification
-from games.models import STEAM_SHOP_ID, GamePrice, format_price
+from games.models import STEAM_SHOP_ID, GamePrice, GameStatus, format_price
 
 from .models import LibraryEntry, WishlistItem
 
@@ -37,6 +37,25 @@ def at_historical_low(game, best):
     """
     low = game.historical_low
     return bool(best and best.cut and low is not None and best.price <= low)
+
+
+def no_price_reason(game, shops, today):
+    """Lo que pone la Lista de deseos en el sitio del precio cuando ninguna de las tiendas del usuario (shops, o todas
+    si es None) vende el juego: «No está en tus tiendas» si otra sí lo vende; si no, «Cancelado», «Aún no ha salido»
+    (con la fecha de salida después de today), «Sin fecha de salida» (sin fecha y sin estar publicado en IGDB) o «Sin
+    precio todavía». Antes decía «No está en tus tiendas» también de los que aún no han salido.
+
+    Pantallas: Lista de deseos.
+    """
+    if shops is not None and game.cheapest() is not None:
+        return "No está en tus tiendas"
+    if game.game_status == GameStatus.CANCELLED:
+        return "Cancelado"
+    if game.first_release_date is None:
+        return "Sin precio todavía" if game.game_status == GameStatus.RELEASED else "Sin fecha de salida"
+    if game.first_release_date > today:
+        return "Aún no ha salido"
+    return "Sin precio todavía"
 
 
 def steam_deals(user):

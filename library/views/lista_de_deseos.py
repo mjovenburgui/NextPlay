@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -15,7 +16,7 @@ from accounts.models import Notification
 from games.models import LANGUAGE_FILTERS, Game, language_filter
 
 from ..models import LibraryEntry, WishlistItem
-from ..wishlist import at_historical_low
+from ..wishlist import at_historical_low, no_price_reason
 
 
 def _wish_response(request, game, wish, error=""):
@@ -112,7 +113,8 @@ WISHLIST_SORTS = {
 @login_required
 def wishlist(request):
     """Lista de deseos del usuario con el mejor precio de hoy de cada juego (en sus tiendas, si las ha
-    elegido), su mínimo histórico, si está por debajo de su límite y si está en su lista de Steam. Se ordena
+    elegido) o por qué no lo tiene (aún no ha salido, no está en sus tiendas…), su mínimo histórico, si está por
+    debajo de su límite y si está en su lista de Steam. Se ordena
     con ?orden= (recientes por defecto, descuento, precio, nombre o como en Steam) y se filtra por idioma
     con ?idioma= (ver LANGUAGE_FILTERS).
 
@@ -130,12 +132,14 @@ def wishlist(request):
         .values_list("game_id", flat=True)
     )
     shops = set(request.user.profile.shops) or None
+    today = timezone.localdate()
     rows = []
     for wish in wishes:
         best = wish.game.cheapest(shops)
         rows.append({
             "wish": wish,
             "best": best,
+            "no_price": "" if best else no_price_reason(wish.game, shops, today),
             "owned": wish.game_id in owned,
             "below_target": bool(best and wish.target_price is not None and best.price <= wish.target_price),
             "at_low": at_historical_low(wish.game, best),
