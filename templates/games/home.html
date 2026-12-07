@@ -3,6 +3,8 @@
 {% block container_class %} container-wide{% endblock %}
 
 {% block content %}
+  {# El título de la página, para los lectores de pantalla: a la vista ya se sabe que es Inicio. #}
+  <h1 class="visually-hidden">Inicio</h1>
   <div class="layout-3">
     {# Columna izquierda: tu resumen y tu menú, o la bienvenida si no hay sesión. #}
     <aside class="col-left">

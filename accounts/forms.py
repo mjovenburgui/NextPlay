@@ -156,7 +156,10 @@ class ProfileForm(forms.ModelForm):
             **{f"{name}_{part}": forms.HiddenInput for name in IMAGE_FIELDS for part in ("x", "y")},
             **{f"{name}_zoom": forms.NumberInput(attrs={"type": "range", "step": 5}) for name in IMAGE_FIELDS},
             "bio": forms.Textarea(attrs={"rows": 4}),
-            "status_emoji": forms.TextInput(attrs={"placeholder": "🎮", "class": "emoji-input"}),
+            # Sin etiqueta propia a la vista (la del campo, «Estado», es la del texto): la lleva para los lectores.
+            "status_emoji": forms.TextInput(
+                attrs={"placeholder": "🎮", "class": "emoji-input", "aria-label": "Emoji del estado"},
+            ),
             "status_text": forms.TextInput(attrs={"placeholder": "Platineando Bloodborne"}),
             "pronouns": forms.TextInput(attrs={"placeholder": "él, ella, elle…"}),
             "location": forms.TextInput(attrs={"placeholder": "Madrid"}),
