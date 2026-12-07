@@ -13,10 +13,11 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos `revision-pendientes`, que es local y aún no está subida: lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido» (primera entrada de abajo). Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
+| `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día y la propuesta de Riot Games | **Local, sin subir**, encima de `main` (`5f0b599`). Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
 | `avisos-que-llegan` | NextPlay instalable y avisos que llegan: como notificación en el móvil o el ordenador y, los de los retos, por correo | Fusionada con `main` el 21/11: [PR #47](https://github.com/mjovenburgui/NextPlay/pull/47). **Pendiente de revisión**, sobre todo el push en tu Chrome. Trae la migración `accounts.0034`; las claves VAPID ya están en el `.env` de `main`. |
@@ -54,6 +55,62 @@ Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-
 - `challenges.0002`;
 - `social.0008` y `social.0009`;
 - `library.0014`.
+
+---
+
+## 07/12/2026 · Revisión de lo pendiente y arreglo de «Me ha servido» (rama local, sin subir)
+
+**Rama:** `revision-pendientes`, encima de `main` (`5f0b599`). Commit local: no está subida ni fusionada.
+
+**Por qué:** me pediste «revísame las tareas pendientes». Las diez ramas de los PR #40 a #49 estaban en `main` sin que las hubieras probado, así que el 21/11 las probé yo en una copia, siguiendo sus guiones. Salió un fallo; con tu «Sí, arréglalo», lo he arreglado hoy.
+
+**Qué revisé (el 21/11, en una copia de tu base de datos):**
+- **Los tests:** 685 sin claves y 685 con claves falsas, todos bien.
+- **Todas las pantallas:** 1.719 páginas con cinco cuentas (sin sesión, `tester_steam`, `tester`, `cliente_nuevo` y `demo1`), sin ningún error 500. Los 404 que salen son los esperables: una lista privada, los retos de otros, los logros de un juego que no tiene.
+- **En el navegador, el guion de cada rama:**
+  - **Comunidad de Clair Obscur:** la barra, las pestañas, lo fijado, lo plegado por horas y por logro, responder a una respuesta, «¿Cómo se consigue?», el aviso de respuesta y «Me ha servido».
+  - **Publicaciones:** la imagen tapada como spoiler, «Con imágenes», Guardar y Guardados, la pestaña del perfil y publicar con dos imágenes.
+  - **Configurar NextPlay** con `cliente_nuevo`: los cuatro pasos, la foto reducida de 1600 × 1200 a 800 × 600, los favoritos, «¡Listo!» con la gente que juega a lo mismo y que el aviso de Inicio se va. Una cuenta nueva creada por el formulario de registro también llega a Configurar NextPlay.
+  - **«Vincular cuentas»** con `tester_steam`: no pregunta nada y salen Steam y PlayStation con su ✓.
+  - **Cabecera automática:** pasa sola de Brawlhalla a The Witcher 3, y el color sale de ella.
+  - **Formularios que avisan:** «Guardando…», «Guardar borrador» (que no publica) y volver atrás.
+  - **Importar el CSV de ejemplo:** 4 juegos añadidos y 8 con horas actualizadas, como dice su guion.
+  - **NextPlay Sync** con el programa de prueba: la biblioteca, la partida de hoy en el Diario y el código falso.
+  - **GOG y Epic:** GOG con un usuario que no existe, contra GOG de verdad, y Epic con un código mal pegado.
+  - **Avisos al móvil:** el manifiesto, el service worker y «Sin conexión».
+  - **A 375 px de ancho:** nada se sale por los lados.
+
+**Lo que encontré:**
+- **Un fallo:** al pulsar «Me ha servido» en una pregunta, su cabecera seguía en «Sin resolver» hasta recargar. Arreglado hoy (abajo).
+- **El guion de Publicaciones estaba desfasado:** desde la Comunidad de cada juego, la sección de la ficha se llama «Comunidad» y el filtro «Con imágenes» está en su pestaña. Corregidos sus pasos 1 a 3.
+- **Dos «Overwatch»** en la biblioteca de `tester_steam` tras el CSV de ejemplo. No es un fallo: son el de 2016 (de PlayStation) y el de 2023, que IGDB llama ahora solo «Overwatch».
+
+**Qué cambia para ti:** en una pregunta, al pulsar «Me ha servido», «Ya no me sirve» o al borrar la respuesta que servía, la etiqueta de arriba («Resuelta» o «Sin resolver») cambia a la vez que las respuestas, sin recargar.
+
+**Qué he tocado:**
+- `templates/social/_question_state.html`, nueva: la etiqueta. La usa la página de la pregunta, y `_replies.html` la manda aparte (`hx-swap-oob`) con las respuestas, como ya hacía con su contador.
+- `social/community.py`, solo los docstrings, y `social/tests.py`: el test de «Me ha servido» comprueba la etiqueta al elegir, al quitar y al borrar.
+- `docs/propuestas.json` y su PDF: lo revisado, en las nueve propuestas pendientes de revisión y en «Comunidad de cada juego». Todas siguen pendientes de revisión hasta que las pruebes tú. Y una propuesta nueva, «Importar Riot Games: League of Legends, TFT y Valorant».
+- El PDF de funciones y esta bitácora: la entrada de Publicaciones y esta.
+
+**Cómo lo he comprobado:**
+- Los tests, sin claves y con claves falsas: 685 en cada modo, todos bien.
+- En el navegador, en la copia de revisión de esta sesión (puerto 8004), con `tester`: «Ya no me sirve» pone «Sin resolver» y «Me ha servido», «Resuelta», sin recargar la página.
+
+**Qué falta (depende de ti):**
+- **Probar lo que solo puedes probar tú:** los avisos push en tu Chrome, Epic con tu cuenta, la extensión dentro de Playnite y GOG con tu perfil. Sus guiones están en sus entradas.
+- **Decirme qué propuestas pasan a «hecha».**
+- **«Súbelo»** cuando quieras: esta rama irá en un PR, como las anteriores.
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión de esta sesión, http://localhost:8004/, que ya tiene el arreglo, con `tester`.
+1. Abre http://localhost:8004/juegos/clair-obscur-expedition-33/comunidad/20/, la pregunta «Prueba de revisión: ¿qué equipo lleváis al final?». Arriba, junto a «Pregunta», pone «Resuelta».
+2. En la respuesta de Tester Steam, pulsa «Ya no me sirve». Sin recargar, arriba pasa a «Sin resolver».
+3. Pulsa «Me ha servido»: vuelve a «Resuelta», y la respuesta, a «Le ha servido a Tester NextPlay».
+4. Si el servidor no responde, levántalo:
+
+   ```bash
+   C:/Users/joven/Desktop/NextPlay/.venv/Scripts/python.exe C:/Users/joven/Desktop/NextPlay/.claude/worktrees/revision-tareas-pendientes-418f01/manage.py runserver 8004
+   ```
 
 ---
 
@@ -644,9 +701,9 @@ Todo está en `main`. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-
 **Qué falta (depende de ti):** revisarlo. Cuando se fusione con `main`, tu base de datos necesitará la migración `social.0011`. La aplicaré yo, con una copia de seguridad antes.
 
 **Cómo comprobarlo tú (guion):** en el servidor de revisión, http://localhost:8001/, con `tester_steam`. Su base de datos es una copia de la tuya, con unas publicaciones de ejemplo de `demo1` y `demo2` sobre Grand Theft Auto V. Ya está en `main`, pero esas publicaciones de ejemplo solo están en la copia: sigue el guion en el 8001.
-1. **La ficha.** Abre http://localhost:8001/juegos/grand-theft-auto-v/ y baja hasta «Publicaciones». Salen las 5 últimas y «Cargar más». La de `demo1` («Por fin he llegado al jefe final…») tiene dos capturas: la segunda está borrosa, con «Spoiler». Púlsala y se ve.
-2. **Los filtros.** Pulsa «Con imágenes»: solo quedan las que llevan capturas.
-3. **Guardar.** En las dos primeras, la de `demo1` y la de `demo2`, el marcador ya está encendido, porque `tester_steam` las tiene guardadas. Guarda otra, por ejemplo la del consejo («Un consejo: no vendáis el equipo…»).
+1. **La ficha.** Abre http://localhost:8001/juegos/grand-theft-auto-v/ y baja hasta «Comunidad», con su número. Desde la Comunidad de cada juego (PR #48), esta sección ya no se llama «Publicaciones»: salen las 3 últimas y «Ver toda la comunidad». La de `demo1` («Por fin he llegado al jefe final…») tiene dos capturas: la segunda está borrosa, con «Spoiler». Púlsala y se ve.
+2. **El filtro.** Pulsa «Ver toda la comunidad»: es la pestaña Comunidad del juego, con «Todo», «Hilos», «Preguntas» y «Con imágenes», cada una con su número. Pulsa «Con imágenes»: solo quedan las que llevan capturas.
+3. **Guardar.** En las de `demo1` y `demo2` de la ficha, el marcador ya está encendido («Guardada»), porque `tester_steam` las tiene guardadas. En «Todo», guarda una que no lo esté, por ejemplo «Primera hora y ya me tiene enganchado» o la del consejo («Un consejo: no vendáis el equipo…»).
 4. **Guardados.** En Inicio, en el menú de la izquierda, pulsa «Guardados». La que acabas de guardar sale la primera.
 5. **El perfil.** En http://localhost:8001/u/demo1/?vista=publicaciones está la pestaña «Publicaciones», con su número.
 6. **Publicar con un spoiler.** En la caja de publicar de Inicio:

@@ -1291,16 +1291,22 @@ class CommunityTests(TestCase):
             "Con tres llaves de Ctonia.", "Con la llave del jefe.",
         ])
         self.assertContains(response, "Le ha servido a ana")
+        self.assertContains(response, f'<span class="thread-flag is-solved" id="question-state-{question.pk}">')
         self.assertContains(self.client.get(reverse("social:community", args=["hades"])), "Resuelta")
-        # Pulsarlo otra vez la desmarca, y volver a elegirla no repite el aviso.
-        self.client.post(choose, HTTP_HX_REQUEST="true")
+        # Pulsarlo otra vez la desmarca, y volver a elegirla no repite el aviso. Con HTMX, la cabecera de la pregunta
+        # cambia a la vez que las respuestas, sin recargar.
+        oob = f'id="question-state-{question.pk}" hx-swap-oob="true"'
+        response = self.client.post(choose, HTTP_HX_REQUEST="true")
         self.assertIsNone(Post.objects.get(pk=question.pk).answer)
-        self.client.post(choose)
+        self.assertContains(response, f'<span class="thread-flag" {oob}>Sin resolver</span>')
+        response = self.client.post(choose, HTTP_HX_REQUEST="true")
+        self.assertContains(response, f'<span class="thread-flag is-solved" {oob}>')
         self.assertEqual(Notification.objects.filter(kind=Notification.Kind.ANSWER_CHOSEN).count(), 1)
-        # Si se borra, la pregunta vuelve a estar sin resolver.
+        # Si se borra, la pregunta vuelve a estar sin resolver, también en la cabecera.
         self.client.force_login(self.eva)
-        self.client.post(reverse("social:reply_delete", args=[eva_answer.pk]))
+        response = self.client.post(reverse("social:reply_delete", args=[eva_answer.pk]), HTTP_HX_REQUEST="true")
         self.assertIsNone(Post.objects.get(pk=question.pk).answer)
+        self.assertContains(response, f'<span class="thread-flag" {oob}>Sin resolver</span>')
         # Solo borran quien la escribió y quien preguntó.
         self.assertEqual(self.client.post(reverse("social:reply_delete", args=[luis_answer.pk])).status_code, 403)
 
