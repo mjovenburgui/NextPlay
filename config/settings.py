@@ -84,11 +84,16 @@ DATABASES = {
 
 AUTH_USER_MODEL = "accounts.User"
 
+# Las reglas de las contraseñas: las de Django con los textos de NextPlay, de tú (accounts/passwords.py), en este
+# orden en la ayuda y en los avisos. La del parecido mira solo el usuario y el correo, lo que se pide al registrarse.
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "accounts.passwords.MinimumLengthValidator"},
+    {"NAME": "accounts.passwords.NumericPasswordValidator"},
+    {"NAME": "accounts.passwords.CommonPasswordValidator"},
+    {
+        "NAME": "accounts.passwords.UserAttributeSimilarityValidator",
+        "OPTIONS": {"user_attributes": ("username", "email")},
+    },
 ]
 
 LOGIN_URL = "login"

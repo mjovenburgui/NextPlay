@@ -65,14 +65,20 @@ urlpatterns = [
     path("cuenta/donde-juegas/", views.play_platforms, name="play_platforms"),
     path("cuenta/plataformas/anadir/", views.platform_add, name="platform_add"),
     path("cuenta/plataformas/<str:platform>/quitar/", views.platform_remove, name="platform_remove"),
-    # Cambiar la contraseña es la vista de Django con el formulario de NextPlay (textos de tú). Va antes del include,
-    # en la misma dirección, para que gane a la de Django.
+    # Entrar, cambiar la contraseña y elegir la nueva al recuperarla son las vistas de Django con los formularios de
+    # NextPlay (textos de tú). Van antes del include, en las mismas direcciones, para ganar a las de Django.
+    path("cuenta/login/", auth_views.LoginView.as_view(authentication_form=forms.LoginForm), name="login"),
     path(
         "cuenta/password_change/",
         auth_views.PasswordChangeView.as_view(form_class=forms.PasswordForm),
         name="password_change",
     ),
-    # Las de Django: entrar, salir, «Contraseña cambiada» y los pasos de recuperar la contraseña.
+    path(
+        "cuenta/reset/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(form_class=forms.NewPasswordForm),
+        name="password_reset_confirm",
+    ),
+    # Las de Django tal cual: salir, «Contraseña cambiada» y los demás pasos de recuperar la contraseña.
     path("cuenta/", include("django.contrib.auth.urls")),
     path("u/<str:username>/", views.profile, name="profile"),
     path("u/<str:username>/resumen/<int:year>/", views.year_summary, name="year_summary"),

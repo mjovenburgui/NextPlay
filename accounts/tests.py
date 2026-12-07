@@ -9,8 +9,9 @@ from datetime import date, datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
 from unittest import mock
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.storage import default_storage
@@ -20,6 +21,8 @@ from django.core.management import CommandError, call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 
 from games import igdb, prices
@@ -89,6 +92,70 @@ class SignupTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="otra").exists())
+
+    def test_signup_texts_are_ours_and_speak_tu(self):
+        response = self.client.get(reverse("signup"))
+        for text in (
+            "Es el de la dirección de tu perfil", "Para recuperar la contraseña si la olvidas", "Repite la contraseña",
+            "<li>Al menos 8 caracteres.</li>", "<li>No puede parecerse a tu nombre de usuario ni a tu correo.</li>",
+        ):
+            self.assertContains(response, text)
+        for text in ("Requerido.", "carácteres", "Su contraseña", "introduzca", "(confirmación)"):
+            self.assertNotContains(response, text)
+        response = self.client.post(
+            reverse("signup"),
+            {"username": "ana lópez", "email": "ana@example.com", "password1": "s3gura-clave-larga", "password2": "s3gura-clave-larga"},
+        )
+        self.assertContains(response, "Solo puede llevar letras, números y los signos @ . + - _ (sin espacios).")
+        User.objects.create_user("Bea", "bea@example.com", "x")
+        response = self.client.post(
+            reverse("signup"),
+            {"username": "bea", "email": "otra@example.com", "password1": "s3gura-clave-larga", "password2": "s3gura-clave-larga"},
+        )
+        self.assertContains(response, "Ese nombre de usuario ya lo tiene otra persona: prueba con otro.")
+
+    def test_password_rules_speak_tu(self):
+        user = User(username="anagamer", email="ana@example.com")
+        with self.assertRaises(ValidationError) as caught:
+            password_validation.validate_password("1234", user)
+        self.assertEqual(caught.exception.messages, [
+            "La contraseña es demasiado corta: tiene que tener al menos 8 caracteres.",
+            "La contraseña no puede ser solo números.",
+            "Esa contraseña es de las más usadas: elige otra.",
+        ])
+        with self.assertRaises(ValidationError) as caught:
+            password_validation.validate_password("anagamer1", user)
+        self.assertEqual(caught.exception.messages, ["La contraseña se parece demasiado a tu nombre de usuario."])
+        self.assertEqual(password_validation.password_validators_help_texts(), [
+            "Al menos 8 caracteres.",
+            "No puede ser solo números.",
+            "No puede ser de las más usadas, como «qwerty123» o «barcelona».",
+            "No puede parecerse a tu nombre de usuario ni a tu correo.",
+        ])
+        password_validation.validate_password("s3gura-clave-larga", user)  # una buena pasa sin avisos
+
+    def test_login_and_new_password_speak_tu(self):
+        user = User.objects.create_user("ana", "ana@example.com", "s3gura-clave-larga")
+        response = self.client.post(reverse("login"), {"username": "ana", "password": "otra"})
+        self.assertContains(response, "El usuario o la contraseña no son correctos. Ojo con las mayúsculas, que cuentan.")
+        self.assertNotContains(response, "introduzca")
+        response = self.client.post(reverse("login"), {"username": "ana", "password": "s3gura-clave-larga"})
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        # La nueva de Recuperar contraseña, con el enlace del correo (el token cuenta con la última vez que entró).
+        self.client.logout()
+        user.refresh_from_db()
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        url = reverse("password_reset_confirm", args=[uid, default_token_generator.make_token(user)])
+        response = self.client.get(url, follow=True)
+        self.assertContains(response, "Repite la nueva")
+        self.assertContains(response, "<li>Al menos 8 caracteres.</li>")
+        self.assertNotContains(response, "introduzca")
+        response = self.client.post(
+            response.redirect_chain[-1][0], {"new_password1": "otra-clave-larga", "new_password2": "otra-clave-larga"},
+        )
+        self.assertRedirects(response, reverse("password_reset_complete"))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("otra-clave-larga"))
 
 
 class ProfileTests(TestCase):

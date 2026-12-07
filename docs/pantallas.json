@@ -159,7 +159,7 @@
     {
       "nombre": "Registro",
       "urls": ["signup"],
-      "que_es": "«Crear cuenta»: el formulario de registro. Al crear la cuenta lleva a Configurar NextPlay."
+      "que_es": "«Crear cuenta»: el formulario de registro, con los textos de ayuda de NextPlay y las reglas de la contraseña (accounts/passwords.py), de tú. Al crear la cuenta lleva a Configurar NextPlay."
     },
     {
       "nombre": "Configurar NextPlay",
@@ -169,12 +169,12 @@
     {
       "nombre": "Iniciar sesión",
       "urls": ["login"],
-      "que_es": "«Entrar»: el formulario de inicio de sesión. La vista es la de Django (django.contrib.auth); NextPlay solo pone la plantilla, así que ninguna función del proyecto la toca."
+      "que_es": "«Entrar»: el formulario de inicio de sesión. La vista es la de Django (django.contrib.auth); NextPlay pone la plantilla y el aviso de usuario o contraseña incorrectos, de tú (LoginForm), así que ninguna función del proyecto la toca."
     },
     {
       "nombre": "Recuperar contraseña",
       "urls": ["password_reset", "password_reset_done", "password_reset_confirm", "password_reset_complete"],
-      "que_es": "Los cuatro pasos para cambiar la contraseña olvidada (pedirla, revisar el correo, escribir la nueva y listo) y el correo que se manda. Las vistas son las de Django (django.contrib.auth); NextPlay solo pone las plantillas, así que ninguna función del proyecto las toca."
+      "que_es": "Los cuatro pasos para cambiar la contraseña olvidada (pedirla, revisar el correo, escribir la nueva y listo) y el correo que se manda. Las vistas son las de Django (django.contrib.auth); NextPlay pone las plantillas y, al escribir la nueva, su formulario (NewPasswordForm) y las reglas de la contraseña (accounts/passwords.py), de tú."
     },
     {
       "nombre": "Cambiar contraseña",
