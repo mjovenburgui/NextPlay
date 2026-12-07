@@ -3420,7 +3420,9 @@ class FileImportTests(TestCase):
         # Lo que no se encuentra queda para emparejarlo a mano, como lo de PlayStation.
         rare = ImportedTitle.objects.get(user=self.user, title__game__isnull=True)
         self.assertEqual((rare.title.platform, rare.title.external_id, rare.minutes), ("epic", "name:juego raro", 60))
-        self.assertTrue(Activity.objects.filter(user=self.user, kind=Activity.Kind.IMPORT, data__platform="epic").exists())
+        # Una sola actividad para todo el archivo, con lo que trajo de cada tienda (no una tarjeta por tienda).
+        imported = Activity.objects.get(user=self.user, kind=Activity.Kind.IMPORT)
+        self.assertEqual((imported.import_count, imported.import_sources), (2, "Epic Games y GOG"))
 
         # Al volver a importarlo con más horas, la subida es una sesión de juego de esa tienda.
         csv_import.import_items(self.user, self.items(PLAYNITE_CSV.replace("Hades,Epic,36000", "Hades,Epic,39600")))
