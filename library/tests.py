@@ -240,6 +240,27 @@ class ReviewTests(TestCase):
         # Una segunda reseña del mismo juego empieza marcada como rejugada.
         self.assertContains(self.client.get(self.new_url), 'name="is_replay" id="id_is_replay" checked')
 
+    def test_the_editor_says_what_publishing_saves(self):
+        entry = LibraryEntry.objects.create(user=self.user, game=self.game, status=LibraryEntry.Status.COMPLETED)
+        self.client.force_login(self.user)
+        # Sin horas importadas, solo el estado (y en singular).
+        response = self.client.get(self.new_url)
+        self.assertContains(
+            response,
+            "Al publicarla se guarda tu estado en la biblioteca (completado), para que quien la lea sepa en qué punto"
+            " la escribiste.",
+        )
+        self.assertNotContains(response, "con cuánto la escribiste")
+        entry.steam_playtime_minutes = 720
+        entry.save()
+        response = self.client.get(self.new_url)
+        self.assertContains(
+            response,
+            "Al publicarla se guardan tu estado en la biblioteca (completado) y tus 12 h jugadas, que vienen de tus"
+            " importaciones:",
+        )
+        self.assertNotContains(response, "en qué punto")
+
     def test_drafts_stay_private_until_published(self):
         LibraryEntry.objects.create(user=self.user, game=self.game)
         self.client.force_login(self.user)
