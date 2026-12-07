@@ -15,7 +15,7 @@
     {% elif activity.kind == "import" %}
       <p class="activity-line">
         {% if show_user %}<a class="activity-author" href="{{ activity.user.profile.get_absolute_url }}">{{ activity.user.profile.name }}</a> importó{% else %}Importó{% endif %}
-        <strong>{{ activity.import_count }} juego{{ activity.import_count|pluralize }}</strong> de {{ activity.platform_name }}
+        <strong>{{ activity.import_count }} juego{{ activity.import_count|pluralize }}</strong> de {{ activity.import_sources }}
       </p>
       {% if activity.cover_games %}
         {# Las portadas de los más jugados. #}

@@ -126,12 +126,15 @@ def post_published(post):
 def games_imported(user, platform, entries):
     """Apunta como una sola actividad los juegos que acaban de entrar en la biblioteca de user con una importación.
 
-    platform es la clave de la plataforma ("steam", "psn" o "xbox") y entries, las entradas nuevas de la
-    biblioteca; se guardan cuántas son y los ids de los IMPORT_COVERS juegos más jugados. Una importación de la
-    misma plataforma justo después (al volver a sincronizar, por ejemplo) se suma a la anterior.
+    platform es la clave de la plataforma o la tienda (las de library.models.HOURS_SOURCES: "steam", "psn", "epic",
+    "otras"…) y entries, las entradas nuevas de la biblioteca; se guardan cuántas son, cuántas de cada plataforma
+    (platforms) y los ids de los IMPORT_COVERS juegos más jugados. Una importación justo después se suma a la
+    anterior, sea de la plataforma que sea: al volver a sincronizar, al vincular otra cuenta o con las tiendas de un
+    archivo o de Playnite, que llegan una tras otra. Así sale una sola tarjeta («importó 12 juegos de Epic Games, GOG
+    y 3 más») y no una por tienda.
 
     Pantallas: Editar perfil (Cuentas vinculadas: al importar), Perfil (modal «Vincular cuentas» de su dueño; pestaña
-    Actividad), Inicio (feed).
+    Actividad), Importar desde un archivo, Inicio (feed).
     """
     if not entries:
         return None
@@ -140,17 +143,21 @@ def games_imported(user, platform, entries):
     ]
     now = timezone.now()
     activity = _recent(user)
-    if activity and activity.kind == Activity.Kind.IMPORT and activity.data.get("platform") == platform:
+    if activity and activity.kind == Activity.Kind.IMPORT:
         previous = activity.data
+        # Las de antes de juntar plataformas solo tienen «platform».
+        platforms = previous.get("platforms") or {previous.get("platform", platform): previous.get("count", 0)}
+        platforms[platform] = platforms.get(platform, 0) + len(entries)
         activity.data = {
-            "platform": platform,
+            "platform": previous.get("platform", platform),
+            "platforms": platforms,
             "count": previous.get("count", 0) + len(entries),
             "games": (previous.get("games", []) + top)[:IMPORT_COVERS],
         }
     else:
         activity = Activity(
             user=user, kind=Activity.Kind.IMPORT, created_at=now,
-            data={"platform": platform, "count": len(entries), "games": top},
+            data={"platform": platform, "platforms": {platform: len(entries)}, "count": len(entries), "games": top},
         )
     activity.updated_at = now
     activity.save()

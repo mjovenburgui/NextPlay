@@ -381,7 +381,10 @@ class ActivityTests(TestCase):
             ImportedTitle.objects.create(user=self.ana, title=title, minutes=minutes)
         matching.update_library(self.ana, "steam", record_activity=True)
         item = Activity.objects.get()
-        self.assertEqual(item.data, {"platform": "steam", "count": 2, "games": [self.hades.pk, self.celeste.pk]})
+        self.assertEqual(
+            item.data,
+            {"platform": "steam", "platforms": {"steam": 2}, "count": 2, "games": [self.hades.pk, self.celeste.pk]},
+        )
         self.assertEqual(item.summary, "importó 2 juegos de Steam")
         # Las correcciones del emparejamiento no la piden.
         hollow = Game.objects.create(name="Hollow Knight", slug="hollow-knight")
@@ -390,13 +393,36 @@ class ActivityTests(TestCase):
         self.assertEqual(matching.update_library(self.ana, "steam"), (1, 0))
         self.assertEqual(Activity.objects.get().data["count"], 2)
 
-    def test_imports_right_after_add_up_per_platform(self):
+    def test_imports_right_after_add_up_in_one_card(self):
         activity.games_imported(self.ana, "steam", [LibraryEntry(game=self.hades, steam_playtime_minutes=60)])
         activity.games_imported(self.ana, "steam", [LibraryEntry(game=self.celeste, steam_playtime_minutes=5)])
         self.assertEqual(Activity.objects.get().data["count"], 2)
+        # Otra plataforma justo después (otra cuenta, o la siguiente tienda de un archivo) va a la misma tarjeta.
         activity.games_imported(self.ana, "psn", [LibraryEntry(game=self.celeste, psn_playtime_minutes=5)])
         activity.games_imported(self.ana, "psn", [])
+        item = Activity.objects.get()
+        self.assertEqual((item.data["count"], item.data["platforms"]), (3, {"steam": 2, "psn": 1}))
+        self.assertEqual(item.summary, "importó 3 juegos de Steam y PlayStation")
+        # Pasada la hora, otra.
+        Activity.objects.update(updated_at=timezone.now() - activity.MERGE_WINDOW - timedelta(minutes=1))
+        activity.games_imported(self.ana, "xbox", [LibraryEntry(game=self.hades, xbox_playtime_minutes=5)])
         self.assertEqual(Activity.objects.count(), 2)
+
+    def test_a_file_import_is_one_card_for_all_its_stores(self):
+        rows = [("epic", 5), ("otras", 4), ("battlenet", 1), ("ea", 1), ("gog", 2)]
+        for platform, count in rows:
+            activity.games_imported(self.ana, platform, [LibraryEntry(game=self.hades)] * count)
+        item = Activity.objects.get()
+        self.assertEqual(item.import_count, 13)
+        self.assertEqual(item.summary, "importó 13 juegos de Epic Games, GOG y 3 más")
+        # Con tres o menos, todas; «Otras tiendas», la última y en minúscula.
+        item.data["platforms"] = {"otras": 4, "gog": 2, "epic": 5}
+        self.assertEqual(item.import_sources, "Epic Games, GOG y otras tiendas")
+        item.data["platforms"] = {"otras": 4}
+        self.assertEqual(item.import_sources, "otras tiendas")
+        # Las de antes, con una sola plataforma y sin «platforms».
+        item.data = {"platform": "steam", "count": 129, "games": []}
+        self.assertEqual(item.import_sources, "Steam")
 
     def test_status_changes_made_by_an_import_are_not_activity(self):
         entry = LibraryEntry.objects.create(user=self.ana, game=self.hades)
