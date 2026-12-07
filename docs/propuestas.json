@@ -34,7 +34,7 @@
   {
     "titulo": "Fallos pequeños de la revisión como usuario (07/12/2026)",
     "fecha": "2026-12-07",
-    "estado": "pendiente",
+    "estado": "en curso",
     "prioridad": "alta",
     "tipo": "Fallos",
     "resumen": "Ocho fallos pequeños que salen al usar NextPlay como un usuario más. Cada uno se arregla en poco rato y ninguno necesita migraciones.",
@@ -52,12 +52,13 @@
     "notas": "Encontrados en la copia de revisión (puerto 8004) con cliente_nuevo y tester_steam. Un rastreo de 320 páginas con cuatro cuentas (sin sesión, tester_steam, cliente_nuevo y demo1), siguiendo los enlaces como un usuario, no encontró ningún enlace roto ni ningún error; la página más lenta en local fue «Qué jugar después» de tester_steam, 0,8 s.",
     "revision": {
       "fecha": "2026-12-07",
-      "hoy": "Sin arreglar. Todos comprobados en la copia de revisión el 07/12/2026.",
+      "hoy": "Los ocho, arreglados el 07/12/2026 en la rama local fallos-de-la-revision, encima de revision-pendientes y sin subir: un commit por fallo, cada uno con su test. Comprobados en la copia de revisión (puerto 8004) con tester_steam y cliente_nuevo: los 8 deseos sin precio ya dicen por qué (dos «Aún no ha salido», tres «Sin fecha de salida» y tres «Sin precio todavía»), «Tres de rol antes de Navidad» sale una sola vez y la reseña de demo1 dice «reseñó Grand Theft Auto V» con la etiqueta «Jugando». Además de lo de la lista: entrar con la contraseña mal y elegir la nueva al recuperarla también van de tú, y el menú de Editar perfil marca la sección nueva, Cuenta, al llegar al final. Las cinco tarjetas de importación que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.",
       "plan": [
-        "Una rama con un commit por fallo y su test donde se pueda: la actividad de una importación, el texto de la reseña, los retos repetidos y el mensaje de los deseos."
+        "Que los pruebes con el guion de la bitácora (entrada «Los ocho fallos pequeños de la revisión, arreglados») y fusionar la rama; al fusionarla pasa a «pendiente de revisión»."
       ],
       "profundizar": [
-        "Un test que recorra los enlaces de todas las páginas con varias cuentas, como el rastreo de esta revisión, para que un enlace roto o un error salga en los tests."
+        "Un test que recorra los enlaces de todas las páginas con varias cuentas, como el rastreo de esta revisión, para que un enlace roto o un error salga en los tests.",
+        "Tier lists repite como Retos: una tier list abierta de alguien a quien sigues puede salir también en «Las que más gente ha hecho» y en «Abiertas a la comunidad». Se arregla igual, quitando de cada sección lo que ya sale arriba."
       ]
     }
   },
@@ -172,7 +173,7 @@
   {
     "titulo": "Tu cuenta: cambiar la contraseña y el correo, y entrar con el correo",
     "fecha": "2026-12-07",
-    "estado": "pendiente",
+    "estado": "en curso",
     "prioridad": "alta",
     "tipo": "Seguridad",
     "resumen": "Editar perfil no tiene una parte de cuenta. No se puede cambiar el correo, y los avisos van al del registro. Cambiar la contraseña solo existe en una página del admin a la que nada enlaza. Y para entrar hay que acordarse del nombre de usuario.",
@@ -187,10 +188,10 @@
     "notas": "Antes de abrir NextPlay hace falta además confirmar el correo al registrarse (ver «Antes de abrir: confirmar el correo y frenar el spam»).",
     "revision": {
       "fecha": "2026-12-07",
-      "hoy": "En Editar perfil no hay campo de correo ni enlace a la contraseña. /cuenta/password_change/ existe (django.contrib.auth.urls), pero con la plantilla del admin. Recuperar la contraseña por correo sí tiene páginas propias.",
+      "hoy": "En parte hecho el 07/12/2026 con los ocho fallos pequeños, en la rama local fallos-de-la-revision (sin subir): Editar perfil termina en una sección Cuenta con tu usuario, tu correo y «Cambiar la contraseña», que ya tiene páginas propias y de tú, y los textos del registro, de entrar y de las reglas de la contraseña son de NextPlay. Al cambiar la contraseña, Django ya cierra las demás sesiones (lo comprueba un test). Falta cambiar el correo con confirmación, entrar con el correo y el registro más corto.",
       "profundizar": [
         "Avisar por correo cuando cambian la contraseña o el correo de la cuenta.",
-        "Cerrar las demás sesiones al cambiar la contraseña."
+        "Un botón «Cerrar las demás sesiones» sin cambiar la contraseña: al cambiarla ya se cierran."
       ]
     }
   },
@@ -1732,7 +1733,7 @@
   {
     "titulo": "Importar Riot Games: League of Legends, TFT y Valorant",
     "fecha": "2026-12-07",
-    "estado": "pendiente",
+    "estado": "en curso",
     "prioridad": "media",
     "tipo": "Funcionalidad",
     "resumen": "Traer los juegos de Riot, que hoy solo llegan desde Playnite y como «Otras tiendas». Primero, reconocer «Riot Games» en lo que manda Playnite; después, la cuenta de Riot con el Riot ID, para el historial de partidas de League of Legends y TFT (Diario y horas) y sus Desafíos como logros. Valorant, cuando NextPlay tenga clave de producción.",
@@ -1745,12 +1746,12 @@
       "Los logros: los Desafíos de League of Legends (lol-challenges-v1, por puuid), con su configuración para el nombre y lo raro que es cada uno. Así funcionan con League of Legends «Tus logros», «¿Cómo se consigue?» y lo que se pliega por logro en la comunidad.",
       "Valorant, cuando haya clave de producción: Riot exige que cada jugador lo autorice con Riot Sign On (RSO), que solo da a aplicaciones de producción aprobadas, y un aviso de que vincular la cuenta hace públicos sus datos. Mientras, Valorant solo por Playnite."
     ],
-    "notas": "Riot no publica las horas totales de ningún juego: las horas serían la suma de las partidas, sin menús ni colas, y solo desde junio de 2021. Como con GOG, cualquiera podría escribir el Riot ID de otro; con RSO quedaría comprobado que es suyo. Son juegos gratis y sin final: «Pendiente» y «Completado» pesan poco, y lo que aportan es el Diario, las horas y los Desafíos.",
+    "notas": "Riot no publica las horas totales de ningún juego: las horas serían la suma de las partidas, sin menús ni colas, y solo desde junio de 2021. Como con GOG, cualquiera podría escribir el Riot ID de otro; con RSO quedaría comprobado que es suyo. Son juegos gratis y sin final: «Pendiente» y «Completado» pesan poco, y lo que aportan es el Diario, las horas y los Desafíos. 07/12/2026: las importaciones nunca borran lo que deja de llegar, así que un juego de Riot sincronizado antes de fusionar la rama 1 se quedaría también en «Otras tiendas», con sus horas contadas dos veces. En la base de datos de verdad no hay hoy nada en «Otras tiendas» ni ninguna cuenta de Playnite.",
     "revision": {
       "fecha": "2026-12-07",
-      "hoy": "Nada hecho. Un juego de Playnite cuya fuente es «Riot Games» entra hoy como «Otras tiendas», porque accounts/csv_import.STORES no la conoce. Comprobado en la documentación de Riot el 07/12/2026: la clave personal es solo para uso privado, RSO solo existe con clave de producción y Valorant lo exige, lol-challenges-v1 da los Desafíos por puuid, y match-v5 solo tiene la fecha de las partidas desde el 16/06/2021.",
+      "hoy": "Paso 1 hecho el 07/12/2026, en otra sesión, en la rama local riot-por-playnite (commit d3b7855, encima de main y sin subir). Lo que llega de Playnite (el archivo o NextPlay Sync) con «Riot» en la fuente entra como su propia tienda, Riot Games, con sus horas, sus sesiones en el Diario, su logo (una «R» blanca sobre rojo) y su píldora. La vista previa de Importar desde un archivo la cuenta aparte, y la tarjeta de Playnite explica que hace falta el complemento RiotGamesLibrary y abrir los juegos desde Playnite. Trae dos migraciones que solo cambian opciones (accounts.0037 y library.0019). La suite entera pasa en los dos modos (687 tests). Sin probar en un servidor ni dentro de Playnite: se supone que el complemento pone «Riot Games» como fuente, y cualquiera que diga «riot» vale.",
       "plan": [
-        "Rama 1, sin claves: Riot como tienda de Playnite (paso 1), con un test que importe una fila con fuente «Riot Games». Se puede hacer ya.",
+        "Rama 1 (riot-por-playnite): que la pruebes con el guion de la bitácora y fusionarla, con migrate en la base de datos de verdad; al fusionarla pasa a «pendiente de revisión».",
         "Rama 2, cuando el usuario tenga la clave personal: Riot ID en Configurar NextPlay › Dónde juegas y en Cuentas vinculadas, la lectura de cada noche (como sync_gog) y los Desafíos como logros, con tests que simulen las respuestas de Riot."
       ],
       "profundizar": [

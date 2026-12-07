@@ -13,10 +13,12 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main` menos `revision-pendientes`, que es local y aún no está subida: la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido» (las dos primeras entradas de abajo). Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido»: al subir la primera va también la segunda. `riot-por-playnite` va encima de `main`, la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
+| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji | **Local, sin subir**, encima de `revision-pendientes` (`8df4fd9`), en 11 commits. Sin migraciones. |
+| `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
 | `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Local, sin subir**, encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
 | `comunidad-del-juego` | La Comunidad de cada juego: hilos y preguntas con respuestas, las horas de quien escribe, lo que destripa plegado según lo que llevas jugado y «¿Cómo se consigue?» desde tus logros | Fusionada con `main` el 21/11: [PR #48](https://github.com/mjovenburgui/NextPlay/pull/48). **Pendiente de revisión.** Trae las migraciones `social.0012` y `accounts.0035`. |
@@ -55,6 +57,91 @@ Todo está en `main` menos `revision-pendientes`, que es local y aún no está s
 - `challenges.0002`;
 - `social.0008` y `social.0009`;
 - `library.0014`.
+
+---
+
+## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (rama local, sin subir)
+
+**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 11 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo) y el de la documentación. Local: no está subida ni fusionada. Sin migraciones.
+
+**Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada de abajo).
+
+**Qué cambia para ti:**
+1. **Cambiar la contraseña** tiene sus páginas, de tú, y se llega desde una sección nueva al final de Editar perfil, **Cuenta**, con tu usuario y tu correo. Al cambiarla sigues dentro y se cierran tus demás sesiones (otro navegador, el móvil): eso ya lo hacía Django, y ahora lo comprueba un test.
+2. **El registro y las contraseñas hablan de tú**, sin faltas: la ayuda del usuario y del correo, «Repite la contraseña», las reglas («Al menos 8 caracteres», «No puede ser solo números»…) y sus avisos. También el aviso de entrar con la contraseña mal y la página de elegir la nueva al recuperarla, que no estaban en la lista.
+3. **Escribir una reseña sin horas importadas** dice «se guarda tu estado en la biblioteca (…), para que quien la lea sepa en qué punto la escribiste».
+4. **Lista de deseos:** un juego sin precio dice por qué: «Aún no ha salido», «Sin fecha de salida», «Cancelado» o «Sin precio todavía». «No está en tus tiendas» sale solo si otra tienda lo vende.
+5. **Retos:** cada reto sale una sola vez, en la primera sección que le toca, y «Recién creados» no sale si se queda vacía con retos arriba.
+6. **Actividad:** las importaciones seguidas son una sola tarjeta: las tiendas de un archivo o de Playnite, o varias cuentas vinculadas una tras otra. Dice, por ejemplo, «importó 13 juegos de Epic Games, GOG y 3 más».
+7. **Actividad con reseña:** «reseñó Grand Theft Auto V», con las estrellas y el estado como etiqueta de su color.
+8. **Accesibilidad:** Inicio tiene un título `h1` oculto para los lectores de pantalla, y el emoji del estado tiene su etiqueta.
+
+**Qué he tocado:**
+- `accounts/passwords.py` (nuevo: las reglas de Django con los textos de NextPlay), `config/settings.py`, `accounts/forms.py` (`LoginForm`, `PasswordForm`, `NewPasswordForm` y los textos de `SignupForm`) y `accounts/urls.py` (entrar, cambiar la contraseña y elegir la nueva al recuperarla, con esos formularios en las mismas direcciones de Django);
+- las plantillas `registration/password_change_form.html` y `password_change_done.html` (nuevas) y Editar perfil (la sección Cuenta y el menú);
+- `library/wishlist.py` (`no_price_reason`), `challenges/views.py`, `social/activity.py` y `social/models.py` (`import_sources` y `status_label`), con sus plantillas;
+- `docs/pantallas.json` (la pantalla nueva «Cambiar contraseña»), `docs/generar_pdf.py`, las propuestas «Fallos pequeños…» y «Tu cuenta…», que pasan a «en curso», y los dos PDF.
+
+**Cómo lo he comprobado:**
+- Los tests, en los dos modos: 697 sin claves y 697 con claves falsas, todos bien; 12 son nuevos. Después de los dos remates repetí `accounts` y `config` en los dos modos.
+- En la copia de revisión (puerto 8004):
+  - Editar perfil y Cambiar la contraseña, con `cliente_nuevo`;
+  - Deseos, Retos e Inicio, con `tester_steam`;
+  - el registro, sin sesión.
+- Los 8 deseos sin precio de `tester_steam` dicen:
+  - «Aún no ha salido» dos: Resident Evil Veronica e Ill;
+  - «Sin fecha de salida» tres: Atomic Heart II y dos DLC de Euro Truck Simulator 2;
+  - «Sin precio todavía» los otros tres.
+
+**Qué falta:**
+- **Que lo pruebes** con el guion de abajo y me digas si lo subo y lo fusiono. Al subir esta rama va también `revision-pendientes`, que está debajo.
+- Las cinco tarjetas de importación de `tester_steam` que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.
+- **Tier lists repite como Retos:** una tier list abierta de alguien a quien sigues puede salir también en las otras dos secciones. No estaba en la lista; está apuntado en la propuesta de los fallos.
+- La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de la entrada de abajo salen ya arreglados.
+
+**Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
+1. **La contraseña.** Entra con `tester`, abre Editar perfil y baja del todo: la sección **Cuenta** dice con qué usuario entras y a qué correo te escribe NextPlay, y el menú de la izquierda marca «Cuenta». Pulsa «Cambiar la contraseña»: es una página de NextPlay, de tú. Si escribes mal la actual, dice «Esa no es tu contraseña actual. Vuelve a escribirla.».
+2. **El registro.** Sin sesión (en una ventana privada), abre http://localhost:8004/cuenta/registro/: la ayuda del usuario y del correo, «Repite la contraseña» y las cuatro reglas, de tú. Con un espacio en el usuario dice «Solo puede llevar letras, números y los signos @ . + - _ (sin espacios).».
+3. **Entrar.** En http://localhost:8004/cuenta/login/, con la contraseña mal: «El usuario o la contraseña no son correctos. Ojo con las mayúsculas, que cuentan.».
+4. **La reseña.** Con `tester`, añade a tu biblioteca un juego que no tengas y pulsa «Escribir una reseña». Arriba pone «se guarda tu estado en la biblioteca (…), para que quien la lea sepa en qué punto la escribiste».
+5. **Deseos.** Con `tester_steam`, abre http://localhost:8004/biblioteca/lista-de-deseos/:
+   - Atomic Heart II dice «Sin fecha de salida»;
+   - Resident Evil Veronica, «Aún no ha salido»;
+   - Euro Truck Simulator 2: Iceland, «Sin precio todavía».
+6. **Retos.** Con `tester_steam`, en http://localhost:8004/retos/, «Tres de rol antes de Navidad» sale solo en «De la gente que sigues».
+7. **La actividad.**
+   - En http://localhost:8004/ sale «demo1 reseñó Grand Theft Auto V», con la etiqueta «Jugando».
+   - Para ver una importación en una sola tarjeta, entra con una cuenta nueva e importa el CSV de ejemplo de Importar desde un archivo, que trae varias tiendas. En la pestaña Actividad de su perfil sale «Importó N juegos de…» una sola vez.
+8. **Accesibilidad.** A la vista no cambia nada. Con un lector de pantalla, Inicio se anuncia con su título, y en Editar perfil el campo del emoji se llama «Emoji del estado».
+9. Si el servidor no responde, levántalo con el comando de la entrada «Revisión de lo pendiente y arreglo de «Me ha servido»», más abajo.
+
+---
+
+## 07/12/2026 · Riot Games, tienda propia en lo que llega de Playnite (rama local, sin subir, hecha en otra sesión)
+
+**Rama:** `riot-por-playnite`, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `.claude/worktrees/optimistic-boyd-8794ef`. Local: no está subida ni fusionada. La hizo la sesión «Riot Games por Playnite (sin claves)», que empezaste desde la de la revisión.
+
+**Por qué:** es el paso 1 de la propuesta «Importar Riot Games: League of Legends, TFT y Valorant», el que no necesita claves.
+
+**Qué cambia para ti:**
+- Los juegos de Riot que llegan de Playnite (con el archivo o con NextPlay Sync) ya no caen en «Otras tiendas». Entran como **Riot Games**, con sus horas, sus sesiones en el Diario, un logo propio (una «R» blanca sobre rojo) y su píldora.
+- La vista previa de Importar desde un archivo los cuenta aparte: «Riot Games · N».
+- La tarjeta de Playnite explica que hace falta el complemento RiotGamesLibrary y abrir los juegos desde Playnite, que solo cuenta el tiempo de lo que lanza él.
+
+**Cómo está comprobado:**
+- Esa sesión pasó la suite entera en los dos modos (687 tests) y vio el logo y la píldora en una captura.
+- Yo he leído el cambio y he pasado en su rama los tests de Importar desde un archivo, de Playnite y del proyecto: 20, bien.
+- **Sin probar** en un servidor ni dentro de Playnite. Se supone que el complemento pone «Riot Games» como fuente; vale cualquiera que diga «riot».
+
+**Qué falta:**
+- **Probarla y fusionarla.** Sus dos migraciones solo cambian opciones (`accounts.0037` y `library.0019`), pero al fusionar hay que hacer `migrate` en tu base de datos de verdad, con una copia de seguridad antes.
+- **Ojo:** si sincronizas un juego de Riot con Playnite antes de fusionarla, entra en «Otras tiendas». Al volver a sincronizar con la rama, sale también en Riot Games, con las horas dos veces, porque las importaciones no borran lo que deja de llegar. Hoy tu base de datos no tiene nada en «Otras tiendas» ni ninguna cuenta de Playnite.
+- Al juntarla con `fallos-de-la-revision` solo choca el PDF de funciones, que se regenera.
+
+**Cómo comprobarlo tú (guion):** hace falta un servidor con esta rama, y ahora no la sirve ninguno. Dímelo y la junto con la copia de revisión (8004), con su `migrate` en la copia.
+1. En Importar desde un archivo, sube un CSV con una fila de League of Legends con «Riot Games» en la tienda y tiempo jugado. La vista previa dice «Riot Games · 1».
+2. Importa y abre tu perfil: League of Legends lleva la «R» roja, y en Juegos importados, la píldora de Riot Games.
+3. Con Playnite: instala el complemento RiotGamesLibrary, abre League of Legends desde Playnite y sincroniza con NextPlay Sync. Llega como Riot Games, con sus horas.
 
 ---
 
