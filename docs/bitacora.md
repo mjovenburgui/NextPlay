@@ -13,11 +13,11 @@ El detalle de cada función está en `NextPlay-funciones.pdf`, y el de cada prop
 
 ## Estado de las ramas
 
-Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido»: al subir la primera va también la segunda. `riot-por-playnite` va encima de `main`, la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
+Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primeras entradas de abajo). `fallos-de-la-revision`, con los ocho fallos pequeños de la revisión y las repeticiones de Tier lists arreglados, va encima de `revision-pendientes`, que lleva la revisión de NextPlay entero como usuario, lo revisado de las diez ramas pendientes y el arreglo de «Me ha servido»: al subir la primera va también la segunda. `riot-por-playnite` va encima de `main`, la hizo otra sesión y trae Riot Games como tienda de Playnite, con dos migraciones. Las cinco ramas del 14 al 17/11 (`publicaciones`, `primer-uso`, `avisos-que-llegan`, `comunidad-del-juego` y `configurar-nextplay`) entraron el 21/11 con los PR #45 a #49, sin que las hubieras probado: me pediste «fusiónalo todo, ya lo probaré». Qué falta probar, y en qué servidor, está en la primera entrada de abajo. Las cinco ramas del 12 y el 13/11 (`playnite-y-csv`, `formularios-que-avisan`, `cabecera-automatica`, `playnite-sync` y `gog-y-epic`) entraron el 13/11 con los PR #40 a #44, también sin probar: su resumen es la entrada «Las cinco ramas, en main y pendientes de revisión» del 13/11. Las siete ramas de `sesiones-segunda-cuenta` a `que-jugar-despues` entraron en `main` el 11/11 por la noche, sin PR, junto con un commit («Cambios de Claude para NextPlay», `5e4bd89`) que traía a medias la importación desde un archivo. A tu base de datos de verdad le faltaban sus seis migraciones: se las apliqué el 12/11, con una copia de seguridad antes. Las de las ramas anteriores ya estaban (comprobado el 08/11 y el 09/11). Si un servidor de `main` da error de columnas que no existen, es que a esa base de datos le faltan migraciones: `manage.py migrate`.
 
 | Rama | Qué lleva | Estado |
 |---|---|---|
-| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji | **Local, sin subir**, encima de `revision-pendientes` (`8df4fd9`), en 11 commits. Sin migraciones. |
+| `fallos-de-la-revision` | Los ocho fallos pequeños de la revisión como usuario, un commit por fallo: cambiar la contraseña con páginas propias y la sección Cuenta de Editar perfil, el registro y las contraseñas de tú, la frase de la reseña sin horas, por qué un deseo no tiene precio, cada reto una sola vez, una importación en una sola tarjeta, «reseñó» con el estado de etiqueta, y el título de Inicio y la etiqueta del emoji. Además, cada tier list una sola vez en Tier lists | **Local, sin subir**, encima de `revision-pendientes` (`8df4fd9`), en 12 commits. Sin migraciones. |
 | `riot-por-playnite` | Riot Games como tienda propia de lo que llega de Playnite (el archivo y NextPlay Sync): sus horas, su Diario, su logo y su píldora, y la explicación del complemento RiotGamesLibrary. Hecha en otra sesión | **Local, sin subir**, encima de `main` (`5f0b599`), en un commit (`d3b7855`), en el worktree `optimistic-boyd-8794ef`. Trae las migraciones `accounts.0037` y `library.0019`, que solo cambian opciones. |
 | `revision-pendientes` | Lo revisado de las diez ramas pendientes (PR #40 a #49), el arreglo de «Me ha servido» (la cabecera de la pregunta cambia sin recargar), el guion de Publicaciones al día, la propuesta de Riot Games y la revisión de NextPlay entero como usuario, con 7 propuestas nuevas | **Local, sin subir**, encima de `main` (`5f0b599`), en dos commits. Sin migraciones. |
 | `configurar-nextplay` | El primer uso pasa a ser Configurar NextPlay: una pantalla en cuatro pasos (dónde juegas, tus juegos, dónde compras y tu perfil, con los avisos en el móvil) en vez de la tarjeta de Inicio, y un final que propone gente que juega a lo mismo | Fusionada con `main` el 21/11: [PR #49](https://github.com/mjovenburgui/NextPlay/pull/49). **Pendiente de revisión.** Trae la migración `accounts.0036`. |
@@ -62,9 +62,9 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
 
 ## 07/12/2026 · Los ocho fallos pequeños de la revisión, arreglados (rama local, sin subir)
 
-**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 11 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo) y el de la documentación. Local: no está subida ni fusionada. Sin migraciones.
+**Rama:** `fallos-de-la-revision`, encima de `revision-pendientes`, en 12 commits: uno por fallo con su test, dos remates (el menú de Editar perfil y un test más de importar un archivo), el de la documentación y el de Tier lists. Local: no está subida ni fusionada. Sin migraciones.
 
-**Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada de abajo).
+**Por qué:** me dijiste «sí, arréglalos» a los ocho fallos pequeños de la revisión como usuario (la entrada «NextPlay entero, revisado como usuario», más abajo), y después «sí, arréglalas» a las repeticiones de Tier lists.
 
 **Qué cambia para ti:**
 1. **Cambiar la contraseña** tiene sus páginas, de tú, y se llega desde una sección nueva al final de Editar perfil, **Cuenta**, con tu usuario y tu correo. Al cambiarla sigues dentro y se cierran tus demás sesiones (otro navegador, el móvil): eso ya lo hacía Django, y ahora lo comprueba un test.
@@ -75,29 +75,32 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
 6. **Actividad:** las importaciones seguidas son una sola tarjeta: las tiendas de un archivo o de Playnite, o varias cuentas vinculadas una tras otra. Dice, por ejemplo, «importó 13 juegos de Epic Games, GOG y 3 más».
 7. **Actividad con reseña:** «reseñó Grand Theft Auto V», con las estrellas y el estado como etiqueta de su color.
 8. **Accesibilidad:** Inicio tiene un título `h1` oculto para los lectores de pantalla, y el emoji del estado tiene su etiqueta.
+9. **Tier lists:** cada tier list sale una sola vez, como los retos. Las tuyas, también aquellas en las que colaboras, solo salen arriba. Una de alguien a quien sigues no vuelve a salir en «Las que más gente ha hecho» ni en «Abiertas a la comunidad», y esta última no sale si se queda vacía con abiertas arriba. No estaba en la lista: lo arreglé después.
 
 **Qué he tocado:**
 - `accounts/passwords.py` (nuevo: las reglas de Django con los textos de NextPlay), `config/settings.py`, `accounts/forms.py` (`LoginForm`, `PasswordForm`, `NewPasswordForm` y los textos de `SignupForm`) y `accounts/urls.py` (entrar, cambiar la contraseña y elegir la nueva al recuperarla, con esos formularios en las mismas direcciones de Django);
 - las plantillas `registration/password_change_form.html` y `password_change_done.html` (nuevas) y Editar perfil (la sección Cuenta y el menú);
 - `library/wishlist.py` (`no_price_reason`), `challenges/views.py`, `social/activity.py` y `social/models.py` (`import_sources` y `status_label`), con sus plantillas;
+- `lists/views/tier_lists.py` y la plantilla de Tier lists;
 - `docs/pantallas.json` (la pantalla nueva «Cambiar contraseña»), `docs/generar_pdf.py`, las propuestas «Fallos pequeños…» y «Tu cuenta…», que pasan a «en curso», y los dos PDF.
 
 **Cómo lo he comprobado:**
-- Los tests, en los dos modos: 697 sin claves y 697 con claves falsas, todos bien; 12 son nuevos. Después de los dos remates repetí `accounts` y `config` en los dos modos.
+- Los tests, en los dos modos y ya con Tier lists: 698 sin claves y 698 con claves falsas, todos bien; 13 son nuevos. El de Tier lists falla con la vista de antes.
 - En la copia de revisión (puerto 8004):
   - Editar perfil y Cambiar la contraseña, con `cliente_nuevo`;
   - Deseos, Retos e Inicio, con `tester_steam`;
-  - el registro, sin sesión.
+  - el registro, sin sesión;
+  - Tier lists, sin sesión y con `cliente_nuevo`.
 - Los 8 deseos sin precio de `tester_steam` dicen:
   - «Aún no ha salido» dos: Resident Evil Veronica e Ill;
   - «Sin fecha de salida» tres: Atomic Heart II y dos DLC de Euro Truck Simulator 2;
   - «Sin precio todavía» los otros tres.
+- En Tier lists, sin sesión, «Mis juegos, por niveles» sale solo en «Las que más gente ha hecho». Antes salía también en «Abiertas a la comunidad», que ya no sale.
 
 **Qué falta:**
 - **Que lo pruebes** con el guion de abajo y me digas si lo subo y lo fusiono. Al subir esta rama va también `revision-pendientes`, que está debajo.
 - Las cinco tarjetas de importación de `tester_steam` que ya había se quedan como estaban: el arreglo vale para las importaciones nuevas.
-- **Tier lists repite como Retos:** una tier list abierta de alguien a quien sigues puede salir también en las otras dos secciones. No estaba en la lista; está apuntado en la propuesta de los fallos.
-- La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de la entrada de abajo salen ya arreglados.
+- La copia de revisión (8004) ya sirve esta rama, así que los pasos 1, 2, 3, 6 y 7 del guion de «NextPlay entero, revisado como usuario», más abajo, salen ya arreglados.
 
 **Cómo comprobarlo tú (guion):** en la copia de revisión, http://localhost:8004/.
 1. **La contraseña.** Entra con `tester`, abre Editar perfil y baja del todo: la sección **Cuenta** dice con qué usuario entras y a qué correo te escribe NextPlay, y el menú de la izquierda marca «Cuenta». Pulsa «Cambiar la contraseña»: es una página de NextPlay, de tú. Si escribes mal la actual, dice «Esa no es tu contraseña actual. Vuelve a escribirla.».
@@ -109,11 +112,12 @@ Todo está en `main` menos tres ramas locales, aún sin subir (las cuatro primer
    - Resident Evil Veronica, «Aún no ha salido»;
    - Euro Truck Simulator 2: Iceland, «Sin precio todavía».
 6. **Retos.** Con `tester_steam`, en http://localhost:8004/retos/, «Tres de rol antes de Navidad» sale solo en «De la gente que sigues».
-7. **La actividad.**
+7. **Tier lists.** Sin sesión (en la ventana privada), en http://localhost:8004/tier-lists/, «Mis juegos, por niveles» sale una sola vez, en «Las que más gente ha hecho». No hay sección «Abiertas a la comunidad»: no queda ninguna más que enseñar.
+8. **La actividad.**
    - En http://localhost:8004/ sale «demo1 reseñó Grand Theft Auto V», con la etiqueta «Jugando».
    - Para ver una importación en una sola tarjeta, entra con una cuenta nueva e importa el CSV de ejemplo de Importar desde un archivo, que trae varias tiendas. En la pestaña Actividad de su perfil sale «Importó N juegos de…» una sola vez.
-8. **Accesibilidad.** A la vista no cambia nada. Con un lector de pantalla, Inicio se anuncia con su título, y en Editar perfil el campo del emoji se llama «Emoji del estado».
-9. Si el servidor no responde, levántalo con el comando de la entrada «Revisión de lo pendiente y arreglo de «Me ha servido»», más abajo.
+9. **Accesibilidad.** A la vista no cambia nada. Con un lector de pantalla, Inicio se anuncia con su título, y en Editar perfil el campo del emoji se llama «Emoji del estado».
+10. Si el servidor no responde, levántalo con el comando de la entrada «Revisión de lo pendiente y arreglo de «Me ha servido»», más abajo.
 
 ---
 

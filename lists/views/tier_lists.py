@@ -16,7 +16,10 @@ def explore(request):
     """Pestaña Tier lists: con sesión, las tuyas (también tus versiones y en las que colaboras) y las últimas de la
     gente que sigues; para todos, las abiertas a la comunidad con más versiones y las últimas que han cambiado. Cada
     una con su tablero en miniatura (mark_boards) y, las abiertas, cuántas versiones públicas tiene (version_count).
-    Solo salen las que puede ver quien mira y, con sesión, las suyas solo arriba.
+    Solo salen las que puede ver quien mira, y ninguna se repite: sale en la primera sección que le toca. Con sesión,
+    las suyas (también aquellas en las que colabora) solo salen arriba, y una de alguien a quien sigue no vuelve a salir
+    en las que más gente ha hecho ni en las últimas. «Abiertas a la comunidad» no sale vacía si las abiertas que hay ya
+    salen arriba (open_above).
 
     Pantallas: Tier lists.
     """
@@ -28,16 +31,25 @@ def explore(request):
         ),
     )
     context = {"mine": [], "followed": []}
+    shown = set()
     if viewer.is_authenticated:
         mine = [game_list for game_list in profile_lists(viewer, viewer) if game_list.is_tiered]
         context["mine"], context["mine_total"] = mine[:SECTION_SIZE], len(mine)
-        others = tier_lists.exclude(user=viewer)
+        # Las tuyas, también aquellas en las que colaboras, solo salen arriba.
+        shown = {game_list.pk for game_list in mine}
+        others = tier_lists.exclude(user=viewer).exclude(pk__in=shown)
         context["followed"] = list(others.filter(user__followers__follower=viewer)[:SECTION_SIZE])
+        shown |= {game_list.pk for game_list in context["followed"]}
         open_lists = open_lists.exclude(user=viewer)
     context["popular"] = list(
-        open_lists.filter(version_count__gt=0).order_by("-version_count", "-updated_at", "-id")[:SECTION_SIZE]
+        open_lists.exclude(pk__in=shown).filter(version_count__gt=0)
+        .order_by("-version_count", "-updated_at", "-id")[:SECTION_SIZE]
     )
-    context["recent"] = list(open_lists[:SECTION_SIZE])
+    shown |= {game_list.pk for game_list in context["popular"]}
+    context["recent"] = list(open_lists.exclude(pk__in=shown)[:SECTION_SIZE])
+    # Si las abiertas que hay ya salen arriba, «Abiertas a la comunidad» no sale vacía; si no hay ninguna, sale para
+    # explicar cómo abrir una tuya.
+    context["open_above"] = any(game_list.accepts_versions for game_list in context["followed"] + context["popular"])
     others_shown = context["followed"] + context["popular"] + context["recent"]
     mark_boards(context["mine"] + others_shown)
     mark_progress(others_shown, viewer)
