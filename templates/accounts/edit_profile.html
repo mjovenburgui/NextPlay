@@ -23,6 +23,7 @@
       <a href="#dispositivos">En el móvil</a>
       <a href="#tiendas">Tiendas</a>
       <a href="#cuentas">Cuentas vinculadas</a>
+      <a href="#cuenta">Cuenta</a>
     </nav>
 
     <div class="settings-body">
@@ -401,6 +402,12 @@
             {% include "accounts/linking/_playnite.html" %}
           </section>
         </div>
+      </section>
+
+      <section class="settings-card" id="cuenta">
+        <h2>Cuenta</h2>
+        <p class="help">Entras como <strong>@{{ user.username }}</strong>, y NextPlay te escribe (para recuperar la contraseña y con los avisos que pidas por correo) a <strong>{{ user.email }}</strong>.</p>
+        <p><a class="btn" href="{% url 'password_change' %}">Cambiar la contraseña</a></p>
       </section>
     </div>
 

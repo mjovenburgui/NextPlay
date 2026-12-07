@@ -17,7 +17,7 @@ from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core import mail
 from django.core.management import CommandError, call_command
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -160,6 +160,56 @@ class ProfileTests(TestCase):
     def test_edit_profile_requires_login(self):
         response = self.client.get(reverse("edit_profile"))
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('edit_profile')}")
+
+
+class PasswordChangeTests(TestCase):
+    """Cambiar la contraseña: páginas de NextPlay (no las del admin de Django) con los textos de tú, enlazadas desde
+    la tarjeta Cuenta de Editar perfil; al cambiarla sigue la sesión de ese navegador y se cierran las demás."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("ana", "ana@example.com", "vieja-clave-larga")
+        self.client.force_login(self.user)
+
+    def test_edit_profile_links_to_it(self):
+        response = self.client.get(reverse("edit_profile"))
+        self.assertContains(response, '<a href="#cuenta">Cuenta</a>')
+        self.assertContains(response, f'<a class="btn" href="{reverse("password_change")}">Cambiar la contraseña</a>')
+        self.assertContains(response, "<strong>ana@example.com</strong>")
+
+    def test_own_page_in_tu(self):
+        response = self.client.get(reverse("password_change"))
+        self.assertTemplateUsed(response, "registration/password_change_form.html")
+        self.assertContains(response, "<h1>Cambiar la contraseña</h1>")
+        self.assertContains(response, "Contraseña actual")
+        self.assertContains(response, "Repite la nueva")
+        self.assertNotContains(response, "administración de Django")
+        self.assertNotContains(response, "introduzca")
+        response = self.client.post(
+            reverse("password_change"),
+            {"old_password": "otra", "new_password1": "nueva-clave-larga", "new_password2": "nueva-clave-larga"},
+        )
+        self.assertContains(response, "Esa no es tu contraseña actual. Vuelve a escribirla.")
+
+    def test_changing_it_keeps_this_session_and_closes_the_others(self):
+        other = Client()
+        other.force_login(self.user)
+        response = self.client.post(
+            reverse("password_change"),
+            {"old_password": "vieja-clave-larga", "new_password1": "nueva-clave-larga", "new_password2": "nueva-clave-larga"},
+        )
+        self.assertRedirects(response, reverse("password_change_done"))
+        self.assertContains(self.client.get(reverse("password_change_done")), "<h1>Contraseña cambiada</h1>")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("nueva-clave-larga"))
+        # Este navegador sigue dentro; el otro tiene que volver a entrar.
+        url = reverse("edit_profile")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertRedirects(other.get(url), f"{reverse('login')}?next={url}")
+
+    def test_needs_login(self):
+        self.client.logout()
+        url = reverse("password_change")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
 
 
 class VisibilityTests(TestCase):

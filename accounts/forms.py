@@ -1,14 +1,14 @@
-"""Formularios de las cuentas: el de Registro (SignupForm), el de Editar perfil (ProfileForm: datos, apariencia,
-escaparate, redes, privacidad y avisos, también para su vista previa), el del paso «Tu perfil» de Configurar NextPlay
-(SetupProfileForm) y el de la cuenta de otra plataforma (PlatformAccountForm), en Cuentas vinculadas de Editar perfil y
-en el modal «Vincular cuentas» del Perfil.
+"""Formularios de las cuentas: el de Registro (SignupForm), el de Cambiar contraseña (PasswordForm), el de Editar
+perfil (ProfileForm: datos, apariencia, escaparate, redes, privacidad y avisos, también para su vista previa), el del
+paso «Tu perfil» de Configurar NextPlay (SetupProfileForm) y el de la cuenta de otra plataforma (PlatformAccountForm),
+en Cuentas vinculadas de Editar perfil y en el modal «Vincular cuentas» del Perfil.
 """
 
 import re
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import F, Q
 from django.urls import reverse
@@ -49,6 +49,27 @@ class SignupForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Ya existe una cuenta con este correo.")
         return email
+
+
+class PasswordForm(PasswordChangeForm):
+    """Cambiar la contraseña (cuenta/password_change/) con los textos de NextPlay, de tú: el de Django pide la
+    «Contraseña antigua», dice «Para verificar, introduzca la misma contraseña anterior» y, si la actual no es,
+    «Su contraseña antigua es incorrecta. Por favor, vuelva a introducirla»."""
+
+    error_messages = {
+        **PasswordChangeForm.error_messages,
+        "password_incorrect": "Esa no es tu contraseña actual. Vuelve a escribirla.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        """Pone las etiquetas de NextPlay y quita la ayuda de la repetición, que sobra.
+
+        Pantallas: Cambiar contraseña.
+        """
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Contraseña actual"
+        self.fields["new_password2"].label = "Repite la nueva"
+        self.fields["new_password2"].help_text = ""
 
 
 class ProfileForm(forms.ModelForm):
